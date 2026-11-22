@@ -5,15 +5,12 @@ import android.content.ComponentName
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -47,8 +44,10 @@ import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import me.amrbashir.hijriwidget.R
@@ -88,25 +87,27 @@ internal fun MainNavigationBar(modifier: Modifier = Modifier) {
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
 	) {
-		MainNavigationBackButton(
-			enabled = currentRoute != HOME_DESTINATION,
-			onClick = { navController.navigateUp() },
-		)
+		Row(verticalAlignment = Alignment.CenterVertically) {
+			MainNavigationBackButton(
+				enabled = currentRoute != HOME_DESTINATION,
+				onClick = { navController.navigateUp() },
+			)
 
-		MainNavigationPill {
-			MAIN_DESTINATIONS.forEach { destination ->
-				MainNavigationDestinationButton(
-					destination = destination,
-					selected = currentRoute == destination.route,
-					onClick = {
-						if (currentRoute != destination.route) {
-							navController.navigate(destination.route) {
-								popUpTo(HOME_DESTINATION)
-								launchSingleTop = true
+			MainNavigationPill {
+				MAIN_DESTINATIONS.forEach { destination ->
+					MainNavigationDestinationButton(
+						destination = destination,
+						selected = currentRoute == destination.route,
+						onClick = {
+							if (currentRoute != destination.route) {
+								navController.navigate(destination.route) {
+									popUpTo(HOME_DESTINATION)
+									launchSingleTop = true
+								}
 							}
-						}
-					},
-				)
+						},
+					)
+				}
 			}
 		}
 
@@ -119,31 +120,34 @@ private fun RowScope.MainNavigationBackButton(
 	enabled: Boolean,
 	onClick: () -> Unit,
 ) {
+	val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+	val outerEdge = if (isRtl) Alignment.End else Alignment.Start
+
 	AnimatedVisibility(
 		visible = enabled,
-		enter = slideInHorizontally { it } + fadeIn() + expandHorizontally(expandFrom = Alignment.End),
-		exit =
-			slideOutHorizontally { it } + fadeOut() +
-				shrinkHorizontally(
-					shrinkTowards = Alignment.End,
-				),
+		// Keep the circle intact while the later-drawn pill moves over it.
+		enter = expandHorizontally(expandFrom = outerEdge, clip = false),
+		exit = shrinkHorizontally(shrinkTowards = outerEdge, clip = false),
 	) {
-		OutlinedIconButton(
-			onClick = onClick,
-			enabled = enabled,
-			modifier = Modifier.size(52.dp),
-			shape = CircleShape,
-			colors =
-				IconButtonDefaults.outlinedIconButtonColors(
-					containerColor = MaterialTheme.colorScheme.surfaceContainer,
-					disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-				),
-			border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-		) {
-			Icon(
-				imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-				contentDescription = stringResource(R.string.navigation_back),
-			)
+		// Animate the gap too, so removing this child cannot shift the centered row.
+		Box(Modifier.padding(end = 10.dp)) {
+			OutlinedIconButton(
+				onClick = onClick,
+				enabled = enabled,
+				modifier = Modifier.size(52.dp),
+				shape = CircleShape,
+				colors =
+					IconButtonDefaults.outlinedIconButtonColors(
+						containerColor = MaterialTheme.colorScheme.surfaceContainer,
+						disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+					),
+				border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+			) {
+				Icon(
+					imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+					contentDescription = stringResource(R.string.navigation_back),
+				)
+			}
 		}
 	}
 }
