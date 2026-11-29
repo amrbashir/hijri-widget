@@ -255,12 +255,7 @@ internal enum class DateComponentKind(
 	Year(listOf("y", "yy", "yyy", "yyyy"), "yyyy"),
 	Weekday(listOf("E", "EE", "EEE", "EEEE", "EEEEE", "EEEEEE"), "EEEE"),
 	Text,
-
-	/**
-	 * Preserves codes entered through Edit Pattern, e.g. G renders the calendar era.
-	 * Not offered in the picker, but selecting an existing component lets users edit its code.
-	 */
-	Pattern,
+	RawPattern,
 }
 
 internal val DateComponentKind.label: Int
@@ -271,10 +266,9 @@ internal val DateComponentKind.label: Int
 			DateComponentKind.Year -> R.string.date_editor_year
 			DateComponentKind.Weekday -> R.string.date_editor_weekday
 			DateComponentKind.Text -> R.string.date_editor_text
-			DateComponentKind.Pattern -> R.string.date_editor_pattern
+			DateComponentKind.RawPattern -> R.string.date_editor_pattern
 		}
 
-/** Editor tokens only; date rendering continues to use the existing ICU formatter. */
 internal data class DateFormatComponent(
 	val kind: DateComponentKind,
 	val value: String,
@@ -282,7 +276,6 @@ internal data class DateFormatComponent(
 	val id: String = UUID.randomUUID().toString(),
 )
 
-/** Newline text splits a row during insertion rather than becoming a visible component. */
 internal val DateFormatComponent.isLineBreak: Boolean
 	get() = kind == DateComponentKind.Text && value == "\n"
 
@@ -296,7 +289,6 @@ internal fun DateFormatComponent.toDatePattern(): String {
 			else -> "'${value.replace("'", "''")}'"
 		}
 
-	// Anonymous groups preserve boundaries between adjacent fields such as {d}{d}.
 	return "${languageTag.orEmpty()}{$body}"
 }
 
@@ -406,11 +398,11 @@ internal fun parseDateFormatRows(pattern: String): List<DateFormatRow>? {
 				}
 
 				char.isAsciiLetter() -> {
-					// Repeated letters form one date field, e.g. MMMM.
 					while (index < input.length && input[index] == char) index++
 					val value = input.substring(start, index)
 					val kind = DateComponentKind.entries.firstOrNull { value in it.patterns }
-					val component = DateFormatComponent(kind ?: DateComponentKind.Pattern, value, segment.langCode)
+					val component =
+						DateFormatComponent(kind ?: DateComponentKind.RawPattern, value, segment.langCode)
 					rows.last().add(component)
 				}
 

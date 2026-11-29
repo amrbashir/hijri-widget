@@ -52,7 +52,6 @@ data class WidgetInstance(
 	val id: GlanceId,
 	val appWidgetId: Int,
 	val prefsManager: PreferencesManager,
-	/** Placed on Samsung's lock screen, see [LockScreen] */
 	val isLockScreen: Boolean = false,
 ) {
 	companion object {
@@ -102,13 +101,11 @@ object LocalSelectedWidget {
 	infix fun provides(widget: WidgetInstance?) = local provides widget
 }
 
-/** Selects a widget and opens its preferences */
 val LocalOpenWidgetPrefs =
 	compositionLocalOf<(WidgetInstance) -> Unit> {
 		error("CompositionLocal LocalOpenWidgetPrefs not present")
 	}
 
-/** Whether preferences screens show the widget preview, false when it's shown outside them */
 val LocalShowWidgetPreview = compositionLocalOf { true }
 
 val LocalShowMainNavigation = compositionLocalOf { true }

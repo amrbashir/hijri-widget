@@ -57,17 +57,10 @@ fun NavGraphBuilder.homeDestination() {
 }
 
 @Composable
-private fun HomeScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.app_name)
-
+private fun rememberWidgetsReloadedOnStart(): List<WidgetInstance>? {
 	val context = LocalContext.current
-	val appWidgetManager = remember { AppWidgetManager.getInstance(context) }
-
-	// `null` until loaded, to avoid flashing the empty state
 	var widgets by remember { mutableStateOf<List<WidgetInstance>?>(null) }
 
-	// Reload every time this screen is shown, which also discards unsaved edits,
-	// and when coming back to the app, e.g. after adding a widget
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
 	LaunchedEffect(lifecycleState) {
 		// Not waiting for `RESUMED`, which is only reached after the navigation transition ends
@@ -75,6 +68,18 @@ private fun HomeScreen() {
 
 		widgets = WidgetInstance.loadAll(context)
 	}
+
+	return widgets
+}
+
+@Composable
+private fun HomeScreen() {
+	LocalAppBarTitle.current.value = stringResource(R.string.app_name)
+
+	val context = LocalContext.current
+	val appWidgetManager = remember { AppWidgetManager.getInstance(context) }
+
+	val loadedWidgets = rememberWidgetsReloadedOnStart()
 
 	val canAddWidget = appWidgetManager.isRequestPinAppWidgetSupported
 	val addWidget: () -> Unit = {
@@ -87,7 +92,7 @@ private fun HomeScreen() {
 
 	// Fills the screen even while loading, as navigation transitions slide relative to its size
 	Box(Modifier.fillMaxSize()) {
-		val widgets = widgets ?: return@Box
+		val widgets = loadedWidgets ?: return@Box
 
 		if (widgets.isEmpty()) {
 			EmptyHomeScreen(canAddWidget, addWidget)

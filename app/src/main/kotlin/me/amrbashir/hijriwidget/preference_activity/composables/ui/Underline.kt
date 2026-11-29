@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Draws a solid or dashed underline along the bottom edge without affecting layout. */
 internal fun Modifier.underline(
 	color: Color,
 	dashed: Boolean = false,

@@ -100,6 +100,7 @@ dependencies {
 	implementation("androidx.compose.foundation:foundation:1.13.0-beta02")
 	implementation("androidx.compose.animation:animation:1.13.0-beta02")
 	implementation("com.godaddy.android.colorpicker:compose-color-picker:0.7.0")
+	implementation("dev.jamesyox:kastro:0.6.0")
 
 	debugImplementation("androidx.compose.ui:ui-tooling")
 }

@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-/** A square segmented button without an outline, with an optional divider on its leading edge. */
 @Composable
 fun SingleChoiceSegmentedButtonRowScope.BorderlessSegmentedButton(
 	selected: Boolean,

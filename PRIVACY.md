@@ -6,6 +6,10 @@ This privacy policy applies to the Hijri Widget app (hereby referred to as "Appl
 
 The Application does not knowingly collect any information at all.
 
+**Location**
+
+If you tap "Allow location" to use the Maghrib (sunset) or Fajr (dawn) Day Start options, the Application reads your approximate location each time you open it, rounds it to about 1 km, and saves it only on your device to calculate sunset and dawn times. It never reads your location in the background, widgets use the last location saved while the Application was open. When the saved location changes, it's looked up with your device's built-in geocoding service to show the name of your city, which may send it to its provider (Google on most Android phones). The Application itself never sends your location anywhere. You can deny or remove the permission at any time, the last saved location is then kept, and the other Day Start options work without it.
+
 **Third Party Access**
 
 Please note that the Application utilizes third-party services that have their own Privacy Policy about handling data. Below are the links to the Privacy Policy of the third-party service providers used by the Application:

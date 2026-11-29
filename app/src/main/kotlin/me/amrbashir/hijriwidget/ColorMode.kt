@@ -3,50 +3,57 @@ package me.amrbashir.hijriwidget
 import android.os.Build
 import androidx.annotation.StringRes
 
-enum class ColorMode(
-	@param:StringRes val label: Int,
-	@param:StringRes val description: Int,
-) {
-	Dynamic(
-		R.string.color_mode_dynamic,
-		R.string.color_mode_dynamic_description,
-	),
-	DynamicPrimary(R.string.dynamic_color_primary, R.string.color_mode_dynamic_description),
-	DynamicSecondary(R.string.dynamic_color_secondary, R.string.color_mode_dynamic_description),
-	DynamicTertiary(R.string.dynamic_color_tertiary, R.string.color_mode_dynamic_description),
-	DynamicPrimaryContainer(
-		R.string.dynamic_color_primary_container,
-		R.string.color_mode_dynamic_description,
-	),
-	DynamicSecondaryContainer(
-		R.string.dynamic_color_secondary_container,
-		R.string.color_mode_dynamic_description,
-	),
-	DynamicTertiaryContainer(
-		R.string.dynamic_color_tertiary_container,
-		R.string.color_mode_dynamic_description,
-	),
-	DeviceTheme(
-		R.string.color_mode_device_theme,
-		R.string.color_mode_device_theme_description,
-	),
-	Dark(
-		R.string.color_mode_dark,
-		R.string.color_mode_dark_description,
-	),
-	Light(
-		R.string.color_mode_light,
-		R.string.color_mode_light_description,
-	),
-	Transparent(
-		R.string.color_mode_transparent,
-		R.string.color_mode_transparent_description,
-	),
-	Custom(
-		R.string.color_mode_custom,
-		R.string.color_mode_custom_description,
-	),
+enum class ColorMode {
+	Dynamic,
+	DynamicPrimary,
+	DynamicSecondary,
+	DynamicTertiary,
+	DynamicPrimaryContainer,
+	DynamicSecondaryContainer,
+	DynamicTertiaryContainer,
+	DeviceTheme,
+	Dark,
+	Light,
+	Transparent,
+	Custom,
 	;
+
+	@get:StringRes
+	val label: Int
+		get() =
+			when (this) {
+				Dynamic -> R.string.color_mode_dynamic
+				DynamicPrimary -> R.string.dynamic_color_primary
+				DynamicSecondary -> R.string.dynamic_color_secondary
+				DynamicTertiary -> R.string.dynamic_color_tertiary
+				DynamicPrimaryContainer -> R.string.dynamic_color_primary_container
+				DynamicSecondaryContainer -> R.string.dynamic_color_secondary_container
+				DynamicTertiaryContainer -> R.string.dynamic_color_tertiary_container
+				DeviceTheme -> R.string.color_mode_device_theme
+				Dark -> R.string.color_mode_dark
+				Light -> R.string.color_mode_light
+				Transparent -> R.string.color_mode_transparent
+				Custom -> R.string.color_mode_custom
+			}
+
+	@get:StringRes
+	val description: Int
+		get() =
+			when (this) {
+				Dynamic,
+				DynamicPrimary,
+				DynamicSecondary,
+				DynamicTertiary,
+				DynamicPrimaryContainer,
+				DynamicSecondaryContainer,
+				DynamicTertiaryContainer,
+				-> R.string.color_mode_dynamic_description
+				DeviceTheme -> R.string.color_mode_device_theme_description
+				Dark -> R.string.color_mode_dark_description
+				Light -> R.string.color_mode_light_description
+				Transparent -> R.string.color_mode_transparent_description
+				Custom -> R.string.color_mode_custom_description
+			}
 
 	val isDynamic: Boolean
 		get() =

@@ -12,7 +12,6 @@ internal data class SystemFontFamily(
 	val variable: Boolean = false,
 	val weightAliases: Map<Int, String> = emptyMap(),
 ) {
-	// Older launchers can select static faces through normal/bold or a named weight alias.
 	fun supportedWeights(): List<Int> {
 		val supportsVariableWeights = variable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 		val supported =
@@ -46,7 +45,6 @@ internal fun systemFontFamilies(): List<String> = systemFonts.keys.sorted()
 internal fun systemFontFamily(name: String): SystemFontFamily =
 	systemFonts[name.ifEmpty { "sans-serif" }] ?: systemFonts.getValue("sans-serif")
 
-/** Read named families and weight aliases, including vendor additions when available. */
 private fun readSystemFonts(): Map<String, SystemFontFamily> {
 	val families = mutableMapOf<String, SystemFontFamily>()
 	val aliases = mutableListOf<FontAlias>()
@@ -64,9 +62,9 @@ private fun readSystemFonts(): Map<String, SystemFontFamily> {
 
 	// Typeface silently falls back for unknown names; don't offer them as distinct fonts.
 	return families.filter { (name, _) ->
-		// isDefaultFamily || resolvesToDistinctTypeface
-		name == "sans-serif" ||
-			Typeface.create(name, Typeface.NORMAL) != Typeface.DEFAULT
+		val isDefaultFamily = name == "sans-serif"
+		val resolvesToDistinctTypeface = Typeface.create(name, Typeface.NORMAL) != Typeface.DEFAULT
+		isDefaultFamily || resolvesToDistinctTypeface
 	}
 }
 

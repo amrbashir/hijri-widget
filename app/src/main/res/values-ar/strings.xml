@@ -34,6 +34,33 @@
             <p>- م: يبدأ اليوم الهجري <b>قبل</b> اليوم الميلادي</p>
             ]]>
     </string>
+    <string name="day_start_title">بداية اليوم</string>
+    <string name="day_start_mode_custom">وقت مخصص</string>
+    <string name="day_start_mode_maghrib">المغرب</string>
+    <string name="day_start_mode_fajr">الفجر</string>
+    <string name="day_start_maghrib_description">عند غروب الشمس، قبل اليوم الميلادي</string>
+    <string name="day_start_fajr_description">عند الفجر (الشمس ١٨° تحت الأفق)، بعد اليوم الميلادي</string>
+    <string name="day_start_custom_description">ص: يبدأ اليوم الهجري بعد اليوم الميلادي، م: قبله</string>
+    <string name="day_start_today_at">اليوم الساعة %s</string>
+    <string name="day_start_needs_location">يحتاج إلى موقعك</string>
+    <string name="day_start_no_event_today">لا يحدث اليوم في هذا الموقع، يبدأ اليوم الهجري عند منتصف الليل</string>
+    <string name="day_start_coordinates">%1$s، %2$s</string>
+    <string name="day_start_location_times_for">الأوقات حسب %1$s</string>
+    <string name="day_start_location_finding">جارٍ تحديد موقعك…</string>
+    <string name="day_start_location_needed_title">يحتاج المغرب والفجر إلى موقعك</string>
+    <string name="day_start_location_stale_not_allowed">يتم استخدام آخر موقع معروف</string>
+    <string name="day_start_location_stale_blocked">الموقع محظور، يتم استخدام آخر موقع معروف</string>
+    <string name="day_start_location_stale_off">الموقع متوقف، يتم استخدام آخر موقع معروف</string>
+    <string name="day_start_location_blocked_title">الموقع محظور للويدجت الهجري</string>
+    <string name="day_start_location_blocked_message">اسمح به من الإعدادات لاستخدام المغرب والفجر</string>
+    <string name="day_start_location_off_title">الموقع متوقف</string>
+    <string name="day_start_location_off_message">شغّله لاستخدام المغرب والفجر</string>
+    <string name="day_start_location_failed_title">تعذر تحديد موقعك</string>
+    <string name="day_start_location_failed_message">تأكد من توفر الموقع، ثم حاول مرة أخرى</string>
+    <string name="day_start_allow_location">السماح بالموقع</string>
+    <string name="day_start_open_settings">فتح الإعدادات</string>
+    <string name="day_start_turn_on_location">تشغيل الموقع</string>
+    <string name="day_start_try_again">حاول مرة أخرى</string>
     <string name="cancel">إلغاء</string>
     <string name="confirm">تأكيد</string>
     <string name="date_format_group_title">الصيغة</string>
@@ -104,6 +131,7 @@
     <string name="preferences_date_format_title">صيغة التاريخ</string>
     <string name="preferences_date_format_description">خصص كيفية ظهور التاريخ الهجري باختيار نمط تنسيق</string>
     <string name="preferences_day_start_title">بداية اليوم (%s)</string>
+    <string name="preferences_day_start_sun_value">%1$s، %2$s</string>
     <string name="preferences_day_start_description">حدد متى يبدأ اليوم الهجري بناءً على تفضيلك المحلي أو الديني</string>
     <string name="preferences_calendar_calculation_method_title">طريقة حساب التقويم</string>
     <string name="preferences_calendar_calculation_method_description">اختر الطريقة المستخدمة لحساب التواريخ الهجرية</string>

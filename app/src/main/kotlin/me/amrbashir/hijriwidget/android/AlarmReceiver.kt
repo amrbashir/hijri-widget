@@ -6,19 +6,19 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.icu.util.Calendar
 import android.util.Log
 import androidx.core.app.AlarmManagerCompat
 import androidx.core.content.getSystemService
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.PreferencesManager
+import me.amrbashir.hijriwidget.dayStart
 import me.amrbashir.hijriwidget.logException
 import me.amrbashir.hijriwidget.logTimestamp
 import me.amrbashir.hijriwidget.preference_activity.changeLauncherIcon
 import me.amrbashir.hijriwidget.widget.HijriWidget
+import java.time.ZonedDateTime
 
 class AlarmReceiver : BroadcastReceiver() {
-	// Not exported, so only the system and this app can send it intents
 	@SuppressLint("UnsafeProtectedBroadcastReceiver")
 	override fun onReceive(
 		context: Context,
@@ -26,13 +26,9 @@ class AlarmReceiver : BroadcastReceiver() {
 	) {
 		Log.d("AlarmReceiver", "Alarm fired at: ${logTimestamp()}")
 
-		// Glance updates may need the main thread, so blocking it here would deadlock
 		val pendingResult = goAsync()
 		HijriWidgetApp.scope.launch {
-			// Each step is guarded, so a failure is logged instead of crashing the app,
-			// and the next update is always scheduled, or the widgets would stop updating
 			try {
-				// Loaded once for both the launcher icon and the next update, defaults if it fails
 				val prefsManagers =
 					runCatching { PreferencesManager.loadAll(context) }
 						.onFailure(logException)
@@ -54,30 +50,17 @@ class AlarmReceiver : BroadcastReceiver() {
 	companion object {
 		private const val ALARM_REQUEST_CODE = 1
 
-		fun nextUpdateDateInMillis(prefsManager: PreferencesManager): Long {
-			val nextDay = Calendar.getInstance()
+		fun nextUpdateDateInMillis(prefsManager: PreferencesManager): Long =
+			prefsManager
+				.dayStart()
+				.next(ZonedDateTime.now())
+				.toInstant()
+				.toEpochMilli()
 
-			val currentTime = nextDay[Calendar.HOUR_OF_DAY] * 60 + nextDay[Calendar.MINUTE]
-			if (currentTime >= prefsManager.dayStart.value) {
-				nextDay[Calendar.DAY_OF_MONTH] = nextDay[Calendar.DAY_OF_MONTH] + 1
-			}
-
-			nextDay[Calendar.HOUR_OF_DAY] = prefsManager.dayStart.value / 60
-			nextDay[Calendar.MINUTE] = prefsManager.dayStart.value % 60
-			nextDay[Calendar.SECOND] = 0
-
-			return nextDay.timeInMillis
-		}
-
-		/**
-		 * Schedules the next update at the earliest day start among all widgets
-		 * (and the launcher icon, which follows the first widget or defaults).
-		 */
 		suspend fun scheduleNextUpdate(context: Context) {
 			scheduleNextUpdate(context, PreferencesManager.loadAll(context))
 		}
 
-		/** Same as [scheduleNextUpdate], with the preferences of all widgets already loaded */
 		fun scheduleNextUpdate(
 			context: Context,
 			prefsManagers: List<PreferencesManager>,

@@ -69,14 +69,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # Hardware acceleration for the emulator
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Built before the emulator starts, so it isn't left waiting on R8
       - name: Build minified app and tests
         run: ./gradlew :app:assembleE2e :e2e:assembleE2e --stacktrace
 

@@ -40,6 +40,8 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSharedTransitionScope
 import me.amrbashir.hijriwidget.widget.LockScreen
 import me.amrbashir.hijriwidget.widgetCornerRadius
 
+internal val WIDGET_PREVIEW_HEIGHT = 150.dp
+
 @Composable
 fun WidgetPreview(
 	modifier: Modifier = Modifier,
@@ -52,16 +54,14 @@ fun WidgetPreview(
 
 	val date = HijriDate.todayFormatted(prefsManager)
 
-	// Lock screen widgets are drawn at the size of Samsung's lock screen tiles, see [LockScreen]
-	val size = if (isLockScreen) LockScreen.tileSize else SizeF(175F, 110F)
+	val size = if (isLockScreen) LockScreen.tileSizeDp else SizeF(175F, 110F)
 
-	// Wallpaper container
 	Box(
 		contentAlignment = Alignment.Center,
 		modifier =
 			modifier
 				.clip(RoundedCornerShape(20.dp))
-				.height(150.dp)
+				.height(WIDGET_PREVIEW_HEIGHT)
 				.fillMaxWidth()
 				// Clearing the pixels shows the home screen wallpaper behind the window,
 				// reading the wallpaper itself needs permissions not granted to regular apps

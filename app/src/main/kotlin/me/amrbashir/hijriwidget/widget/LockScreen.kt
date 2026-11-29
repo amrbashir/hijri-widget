@@ -9,8 +9,7 @@ import android.util.SizeF
  * a background would cover the text, and it sizes each tile at about 123x54 dp.
  */
 object LockScreen {
-	/** Tile size, in dp, of Samsung's lock screen */
-	val tileSize = SizeF(123F, 54F)
+	val tileSizeDp = SizeF(123F, 54F)
 
 	fun isLockScreenWidget(
 		context: Context,

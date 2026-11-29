@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Scrollable screen content with room to reveal its last item above the floating controls. */
 @Composable
 internal fun ScrollableScreenColumn(
 	modifier: Modifier = Modifier,

@@ -504,7 +504,6 @@ fun PreferenceActivityTheme(
 	)
 }
 
-// Container color that is different based on whether system in dark or light theme
 val ColorScheme.darkLightContainerColor: Color
 	@Composable
 	get() = if (isSystemInDarkTheme()) this.surfaceContainer else this.surfaceContainerLow

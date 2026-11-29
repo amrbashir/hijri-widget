@@ -5,6 +5,7 @@
 ### Added
 
 - Added lock screen widget support, including Samsung Galaxy phones.
+- Added Maghrib (sunset) and Fajr (dawn) options to Day Start, so the Hijri day starts at your location's sunset or dawn, which changes through the year.
 
 ### Changed
 

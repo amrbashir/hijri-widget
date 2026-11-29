@@ -39,6 +39,33 @@
             <p>- PM: Hijri Day starts <b>before</b> Gregorian Day</p>
             ]]>
     </string>
+    <string name="day_start_title">Day Start</string>
+    <string name="day_start_mode_custom">Custom time</string>
+    <string name="day_start_mode_maghrib">Maghrib</string>
+    <string name="day_start_mode_fajr">Fajr</string>
+    <string name="day_start_maghrib_description">At sunset, before the Gregorian day</string>
+    <string name="day_start_fajr_description">At dawn (sun 18° below the horizon), after the Gregorian day</string>
+    <string name="day_start_custom_description">AM starts the Hijri day after the Gregorian day, PM before it</string>
+    <string name="day_start_today_at">Today at %s</string>
+    <string name="day_start_needs_location">Needs your location</string>
+    <string name="day_start_no_event_today">Doesn\'t happen today at this location, the Hijri day starts at midnight</string>
+    <string name="day_start_coordinates">%1$s, %2$s</string>
+    <string name="day_start_location_times_for">Times for %1$s</string>
+    <string name="day_start_location_finding">Finding your location…</string>
+    <string name="day_start_location_needed_title">Maghrib and Fajr need your location</string>
+    <string name="day_start_location_stale_not_allowed">Using your last known location</string>
+    <string name="day_start_location_stale_blocked">Location is blocked, using your last known location</string>
+    <string name="day_start_location_stale_off">Location is off, using your last known location</string>
+    <string name="day_start_location_blocked_title">Location is blocked for Hijri Widget</string>
+    <string name="day_start_location_blocked_message">Allow it in Settings to use Maghrib and Fajr</string>
+    <string name="day_start_location_off_title">Location is turned off</string>
+    <string name="day_start_location_off_message">Turn it on to use Maghrib and Fajr</string>
+    <string name="day_start_location_failed_title">Couldn\'t get your location</string>
+    <string name="day_start_location_failed_message">Make sure location is available, then try again</string>
+    <string name="day_start_allow_location">Allow location</string>
+    <string name="day_start_open_settings">Open settings</string>
+    <string name="day_start_turn_on_location">Turn on location</string>
+    <string name="day_start_try_again">Try again</string>
     <string name="cancel">Cancel</string>
     <string name="confirm">Confirm</string>
     <string name="date_format_group_title">Format</string>
@@ -109,6 +136,7 @@
     <string name="preferences_date_format_title">Date Format</string>
     <string name="preferences_date_format_description">Customize how the Hijri date appears by choosing a format pattern</string>
     <string name="preferences_day_start_title">Day Start (%s)</string>
+    <string name="preferences_day_start_sun_value">%1$s, %2$s</string>
     <string name="preferences_day_start_description">Set when the Hijri day begins based on your local or religious preference</string>
     <string name="preferences_calendar_calculation_method_title">Calendar Calculation Method</string>
     <string name="preferences_calendar_calculation_method_description">Choose the method used to calculate Hijri dates</string>

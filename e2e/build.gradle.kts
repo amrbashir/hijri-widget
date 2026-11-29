@@ -14,7 +14,6 @@ android {
 	}
 
 	buildTypes {
-		// Tests the app's minified `e2e` build type, so R8 issues show up like in release
 		create("e2e") {
 			signingConfig = signingConfigs.getByName("debug")
 		}

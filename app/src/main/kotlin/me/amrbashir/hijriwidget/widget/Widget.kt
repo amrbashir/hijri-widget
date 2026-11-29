@@ -51,10 +51,6 @@ class HijriWidgetReceiver : GlanceAppWidgetReceiver() {
 	override val glanceAppWidget: GlanceAppWidget = HijriWidget()
 }
 
-/**
- * Samsung lock screen widget. It shares [HijriWidget], so [HijriWidget.glanceIds]
- * includes its widgets, which refresh and are customized like home screen ones.
- */
 class HijriLockScreenWidgetReceiver : GlanceAppWidgetReceiver() {
 	override val glanceAppWidget: GlanceAppWidget = HijriWidget()
 }
@@ -179,7 +175,6 @@ class HijriWidget : GlanceAppWidget() {
 					.appWidgetBackground()
 					.widgetCornerRadius()
 					.background(bgColor)
-					// Previews have no id, so nothing to refresh
 					.addIfNotNull(id) { id ->
 						clickable {
 							coroutineScope.launch {
@@ -200,7 +195,6 @@ class HijriWidget : GlanceAppWidget() {
 		 */
 		private val LAST_REFRESH = longPreferencesKey("LAST_REFRESH")
 
-		/** When the widget was added, used to order widgets, see [glanceIds] */
 		val ADDED_AT = longPreferencesKey("ADDED_AT")
 
 		suspend fun refresh(

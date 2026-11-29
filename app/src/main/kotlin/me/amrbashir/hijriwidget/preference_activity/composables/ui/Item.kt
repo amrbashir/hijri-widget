@@ -81,7 +81,6 @@ fun Item(
 				.clip(RoundedCornerShape(4.dp))
 				.background(MaterialTheme.colorScheme.surfaceBright)
 				.padding(16.dp)
-				// Only dims the item, controls inside need their own `enabled` to stop responding
 				.then(if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA)),
 	) {
 		if (label != null) {
@@ -130,5 +129,4 @@ fun Item(
 	}
 }
 
-/** Material's opacity for disabled content */
 private const val DISABLED_ALPHA = 0.38F

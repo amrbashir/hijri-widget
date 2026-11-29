@@ -48,7 +48,7 @@ abstract class GenerateContributorsTask : DefaultTask() {
 					when {
 						contentType.contains("jpeg") || contentType.contains("jpg") -> "jpg"
 						contentType.contains("webp") -> "webp"
-						else -> "png" // fallback to png
+						else -> "png"
 					}
 
 				connection.getInputStream().use { input ->

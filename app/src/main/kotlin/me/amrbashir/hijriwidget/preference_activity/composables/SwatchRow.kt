@@ -95,7 +95,6 @@ private fun Swatch(
 			else -> null
 		}
 
-	// These colors swap brightness with the theme; choose the one that contrasts with the swatch.
 	val contentColors =
 		listOf(MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.inverseOnSurface)
 	val tint =

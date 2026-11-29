@@ -122,9 +122,11 @@ class PreferencesManager {
 			default = "",
 		)
 
-	val dayStart =
+	val dayStartMode = enumPreference("DAY_START_MODE", DayStartMode.Fixed)
+
+	val dayStartFixedMinutes =
 		intPreference(
-			key = "DAY_START",
+			key = "DAY_START_FIXED_TIME",
 			default = 0, // 12:00 AM
 		)
 
@@ -219,7 +221,6 @@ class PreferencesManager {
 			return manager
 		}
 
-		/** Reads and parses the stored preferences of a widget */
 		suspend fun load(
 			context: Context,
 			glanceId: GlanceId,
@@ -232,11 +233,6 @@ class PreferencesManager {
 		suspend fun loadAll(context: Context): List<PreferencesManager> =
 			HijriWidget.glanceIds(context).map { load(context, it) }
 
-		/**
-		 * Loads preferences used for app-wide behavior (e.g. the launcher icon),
-		 * which follows the first widget returned by [HijriWidget.glanceIds],
-		 * or defaults if no widget is placed.
-		 */
 		suspend fun loadFirstOrDefault(context: Context): PreferencesManager =
 			HijriWidget.glanceIds(context).firstOrNull()?.let { load(context, it) }
 				?: PreferencesManager()

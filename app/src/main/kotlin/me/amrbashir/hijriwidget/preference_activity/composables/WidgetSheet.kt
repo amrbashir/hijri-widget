@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -43,15 +44,11 @@ import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.preference_activity.LocalShowWidgetPreview
 import me.amrbashir.hijriwidget.preference_activity.darkLightContainerColor
 
-// Matches the height of [WidgetPreview]
-private val PREVIEW_HEIGHT = 150.dp
 private val PREVIEW_MARGIN = 16.dp
 
-// Default size of [FilledTonalIconButton]
 private val SAVE_BUTTON_SIZE = 40.dp
 private val SAVE_BUTTON_MARGIN = 8.dp
 
-// Height of [BottomSheetDefaults.DragHandle] including its padding
 private val DRAG_HANDLE_HEIGHT = 48.dp
 
 /**
@@ -67,7 +64,6 @@ fun WidgetSheet(
 	onSave: suspend () -> Unit,
 	content: @Composable () -> Unit,
 ) {
-	// Starts hidden and has no partially expanded state, so dragging it down hides it
 	val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 	val scope = rememberCoroutineScope()
 
@@ -78,7 +74,6 @@ fun WidgetSheet(
 	val saveAction =
 		rememberSaveAction {
 			onSave()
-			// Slides out before closing, like dragging it down
 			sheetState.hide()
 			onDismiss()
 		}
@@ -100,8 +95,8 @@ fun WidgetSheet(
 
 	BoxWithConstraints {
 		val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-		// Leaves room above the sheet for the save button and the preview
-		val aboveSheetHeight = SAVE_BUTTON_SIZE + SAVE_BUTTON_MARGIN + PREVIEW_HEIGHT + PREVIEW_MARGIN
+		val aboveSheetHeight =
+			SAVE_BUTTON_SIZE + SAVE_BUTTON_MARGIN + WIDGET_PREVIEW_HEIGHT + PREVIEW_MARGIN
 		val contentHeight =
 			maxHeight - statusBarHeight - PREVIEW_MARGIN - aboveSheetHeight - DRAG_HANDLE_HEIGHT
 
@@ -116,7 +111,7 @@ fun WidgetSheet(
 					height = aboveSheetHeight,
 					sheetHeight = contentHeight + DRAG_HANDLE_HEIGHT,
 				) {
-					FilledTonalIconButton(onClick = saveAction) {
+					FilledTonalIconButton(onClick = saveAction, modifier = Modifier.size(SAVE_BUTTON_SIZE)) {
 						Icon(
 							imageVector = Icons.Outlined.Check,
 							contentDescription = null,
@@ -131,10 +126,8 @@ fun WidgetSheet(
 					modifier =
 						Modifier
 							.height(contentHeight)
-							// Away from the status bar, so its insets don't apply
 							.consumeWindowInsets(WindowInsets.statusBars),
 				) {
-					// Shown above the sheet instead
 					CompositionLocalProvider(LocalShowWidgetPreview provides false, content = content)
 				}
 			},
@@ -142,10 +135,6 @@ fun WidgetSheet(
 	}
 }
 
-/**
- * Lays out [content] right above the sheet, following it while it's dragged
- * and fading out as it goes down, instead of staying at the bottom of the screen.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AboveSheetColumn(
@@ -156,7 +145,6 @@ private fun AboveSheetColumn(
 ) {
 	BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
 		val screenHeight = constraints.maxHeight.toFloat()
-		// Before the sheet is laid out, it's at the bottom of the screen
 		val sheetTop = { runCatching { sheetState.requireOffset() }.getOrDefault(screenHeight) }
 
 		Column(

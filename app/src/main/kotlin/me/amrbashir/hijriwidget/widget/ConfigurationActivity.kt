@@ -13,6 +13,7 @@ import me.amrbashir.hijriwidget.preference_activity.PreferencesScaffold
 import me.amrbashir.hijriwidget.preference_activity.changeLauncherIcon
 import me.amrbashir.hijriwidget.preference_activity.composables.WidgetSheet
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
+import me.amrbashir.hijriwidget.refreshSavedLocationInBackground
 
 class WidgetConfigurationActivity : ComponentActivity() {
 	// Get the App Widget ID from the intent that launched the activity
@@ -21,6 +22,11 @@ class WidgetConfigurationActivity : ComponentActivity() {
 			AppWidgetManager.EXTRA_APPWIDGET_ID,
 			AppWidgetManager.INVALID_APPWIDGET_ID,
 		) ?: AppWidgetManager.INVALID_APPWIDGET_ID
+	}
+
+	override fun onStart() {
+		super.onStart()
+		refreshSavedLocationInBackground(this)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,23 +48,18 @@ class WidgetConfigurationActivity : ComponentActivity() {
 
 		setContent {
 			PreferenceActivityTheme {
-				// The sheet floats over the home screen, so nothing is shown until it slides in and we don't need a loading state
 				PreferencesProvider(appWidgetId = appWidgetId, loading = {}) {
 					WidgetSheet(
-						// Dismissing it cancels like backing out
 						onDismiss = { finish() },
 						onSave = {
 							// Unlike the main activity, nothing else updates the launcher icon after this one
 							val context = this@WidgetConfigurationActivity
 							changeLauncherIcon(context, PreferencesManager.loadFirstOrDefault(context))
 
-							// Create the return intent and set it with the activity result,
-							// the sheet then slides out and finishes the activity
 							val res = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
 							setResult(RESULT_OK, res)
 						},
 					) {
-						// Opened from a widget goes straight to its preferences
 						PreferencesScaffold(startDestination = PREFERENCES_DESTINATION, showMainNavigation = false)
 					}
 				}

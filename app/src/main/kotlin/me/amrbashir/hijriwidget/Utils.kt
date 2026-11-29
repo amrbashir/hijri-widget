@@ -66,9 +66,10 @@ fun Modifier.widgetCornerRadius(context: Context): Modifier {
 fun Int.formatTime(): String? {
 	val hour = this / 60
 	val minute = this % 60
-	val localTime = LocalTime.of(hour, minute)
-	return localTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
+	return LocalTime.of(hour, minute).formatTime()
 }
+
+fun LocalTime.formatTime(): String = format(DateTimeFormatter.ofPattern("hh:mm a"))
 
 fun logTimestamp(date: Long = System.currentTimeMillis()): String {
 	val dateFormatter =

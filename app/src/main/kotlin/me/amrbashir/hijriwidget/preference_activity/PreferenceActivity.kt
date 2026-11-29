@@ -46,6 +46,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.TopAppBar
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBlur
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.navigateToPreferences
+import me.amrbashir.hijriwidget.refreshSavedLocationInBackground
 
 class PreferenceActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,6 +58,11 @@ class PreferenceActivity : ComponentActivity() {
 		setContent {
 			PreferenceActivityContent()
 		}
+	}
+
+	override fun onStart() {
+		super.onStart()
+		refreshSavedLocationInBackground(this)
 	}
 
 	override fun onDestroy() {
@@ -96,7 +102,6 @@ private fun PreferenceActivityContent() {
 	}
 }
 
-/** An empty background shown while the selected widget is loaded */
 @Composable
 private fun LoadingBackground() {
 	Box(
@@ -107,10 +112,6 @@ private fun LoadingBackground() {
 	)
 }
 
-/**
- * Provides the state shared by the preferences screens to [content],
- * showing [loading] instead until the selected widget is loaded, as the screens require it.
- */
 @Composable
 fun PreferencesProvider(
 	appWidgetId: Int?,
@@ -120,11 +121,9 @@ fun PreferencesProvider(
 	val navController = rememberNavController()
 	val context = LocalContext.current
 
-	// Only the id is saved, so the selected widget survives activity recreation
 	val selectedWidgetId = rememberSaveable { mutableStateOf(appWidgetId) }
 	val selectedWidget = remember { mutableStateOf<WidgetInstance?>(null) }
 
-	// Load the selected widget if only its id is known, e.g. when opened from a widget or activity recreated
 	LaunchedEffect(selectedWidgetId.value) {
 		val id = selectedWidgetId.value ?: return@LaunchedEffect
 		if (selectedWidget.value?.appWidgetId != id) {
@@ -157,7 +156,6 @@ fun PreferencesProvider(
 	)
 }
 
-/** The preferences screens, starting at [startDestination] */
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun PreferencesScaffold(

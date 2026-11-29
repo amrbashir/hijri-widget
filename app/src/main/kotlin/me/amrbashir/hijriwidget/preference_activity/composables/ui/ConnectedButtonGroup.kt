@@ -46,7 +46,6 @@ internal class ConnectedButtonGroupScope internal constructor(
 	}
 }
 
-/** Lays out buttons with shared outer corners and narrow gaps. */
 @Composable
 internal fun ConnectedButtonGroup(
 	modifier: Modifier = Modifier,

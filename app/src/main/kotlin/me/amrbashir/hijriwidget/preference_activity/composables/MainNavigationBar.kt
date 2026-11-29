@@ -205,13 +205,11 @@ private fun AddWidgetButton() {
 	}
 }
 
-/** Keeps the last scrollable item above the floating navigation controls. */
 internal fun Modifier.mainNavigationBarPadding(): Modifier =
 	composed {
 		if (LocalShowMainNavigation.current) padding(bottom = 112.dp) else this
 	}
 
-/** Blurs the content behind the lower part of the floating navigation. */
 internal fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 	composed {
 		if (!enabled) return@composed this
@@ -221,7 +219,6 @@ internal fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 		val controlsHeight = 60.dp
 
 		blur {
-			// Start 25% down the navigation controls.
 			val start = size.height - bottomInset - controlsHeight * 0.75F
 			blurRadiusSpec =
 				BlurRadiusSpec.linearGradient(

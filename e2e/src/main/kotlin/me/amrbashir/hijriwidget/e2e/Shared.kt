@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 
-/** The app under test, built with the minified `e2e` build type */
 const val APP_PACKAGE = "me.amrbashir.hijriwidget.e2e"
 
 /** Kept by its manifest entry, so R8 never renames it */
@@ -13,8 +12,10 @@ val WIDGET_PROVIDER =
 
 const val TIMEOUT_MS = 30_000L
 
-/** Years 1400-1599 in Western or Eastern Arabic digits, depending on the device language */
-val HIJRI_YEAR = Regex("""1[45]\d{2}|١[٤٥][٠-٩]{2}""")
+private const val WESTERN_DIGITS_HIJRI_YEAR = """1[45]\d{2}"""
+private const val EASTERN_ARABIC_DIGITS_HIJRI_YEAR = """١[٤٥][٠-٩]{2}"""
+
+val HIJRI_YEAR = Regex("$WESTERN_DIGITS_HIJRI_YEAR|$EASTERN_ARABIC_DIGITS_HIJRI_YEAR")
 
 fun shell(command: String): String {
 	val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)

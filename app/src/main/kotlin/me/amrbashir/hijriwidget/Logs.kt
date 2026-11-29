@@ -25,6 +25,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 
+private val SHARED_LOGS_MAX_AGE_MS = TimeUnit.DAYS.toMillis(1)
+
 internal object Logs {
 	enum class Status { Loading, Ready, Failed }
 
@@ -159,7 +161,6 @@ internal object Logs {
 		}
 	}
 
-	/** Only offer email clients; opening a draft never sends it automatically. */
 	private fun sendDraftEmail(
 		context: Context,
 		logs: String,
@@ -194,9 +195,8 @@ internal object Logs {
 		logs: String,
 	): Uri {
 		val directory = File(context.cacheDir, "shared-logs").apply { mkdirs() }
-		val expirationTime = System.currentTimeMillis() - 86_400_000
+		val expirationTime = System.currentTimeMillis() - SHARED_LOGS_MAX_AGE_MS
 
-		// Keep recent attachments valid if the user returns to a draft.
 		directory
 			.listFiles()
 			?.filter {

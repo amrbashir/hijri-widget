@@ -42,7 +42,6 @@ internal enum class DatePatternStructureError {
 			}
 }
 
-/** Checks only structure; ICU remains responsible for date codes and locale tags. */
 internal fun validateDatePatternStructure(input: String): DatePatternStructureError? {
 	var quoted = false
 	var inGroup = false
@@ -52,7 +51,7 @@ internal fun validateDatePatternStructure(input: String): DatePatternStructureEr
 		val char = input[index++]
 		if (char == '\'') {
 			if (index < input.length && input[index] == '\'') {
-				index++ // An escaped apostrophe does not open or close quoted text.
+				index++
 			} else {
 				quoted = !quoted
 			}
@@ -79,16 +78,13 @@ internal fun validateDatePatternStructure(input: String): DatePatternStructureEr
 
 fun parseDateFormat(input: String): List<DateFormatSegment> =
 	buildList {
-		// Match quoted text first so braces and language tags inside it stay literal.
-		// Two apostrophes are escaped; an unfinished quote protects the remaining text.
 		val quotedText = """'(?:''|[^'])*(?:'|$)"""
-		val group = """(${LANGUAGE_TAG.pattern})?\{((?:$quotedText|[^'}])+)\}"""
+		val group = """(?<lang>${LANGUAGE_TAG.pattern})?\{(?<body>(?:$quotedText|[^'}])+)\}"""
 		val regex = Regex("$quotedText|$group")
 		var currentIndex = 0
 
 		for (match in regex.findAll(input)) {
-			// Quoted matches have no group body. Keep them in the pending text for ICU.
-			if (match.groups[2] == null) continue
+			val body = match.groups["body"] ?: continue
 
 			val matchStart = match.range.first
 			val matchEnd = match.range.last + 1
@@ -103,12 +99,8 @@ fun parseDateFormat(input: String): List<DateFormatSegment> =
 				add(DateFormatSegment(null, literal))
 			}
 
-			// Add the language-format pair
-			val langCode = match.groupValues[1].ifEmpty { null }
-			val formatStr = match.groupValues[2]
-			add(DateFormatSegment(langCode, formatStr))
+			add(DateFormatSegment(match.groups["lang"]?.value, body.value))
 
-			// Update the current index for the next iteration
 			currentIndex = matchEnd
 		}
 
@@ -123,7 +115,8 @@ fun parseDateFormat(input: String): List<DateFormatSegment> =
 		}
 	}
 
-// Lint assumes java.text.SimpleDateFormat, this is ICU's, and the locale is always given
+private const val LEFT_TO_RIGHT_MARK = "\u200E"
+
 @SuppressLint("SimpleDateFormat")
 fun String.formatHijriDate(
 	date: Calendar,
@@ -141,7 +134,7 @@ fun String.formatHijriDate(
 			// adding LTR marker after the output of RTL segments `ar-SA{MMMM}` -> `صفر\u2000E`
 			// will force the flow of characters to stay consistent i.e left-to-right, while keeping flow
 			// from right-to-left, if the formatted output is all RTL like `ar-SA{dd MMMM yyyy}`
-			formatted += if (formatted.any { it.isRtl() }) "\u200E" else ""
+			formatted += if (formatted.any { it.isRtl() }) LEFT_TO_RIGHT_MARK else ""
 
 			acc + formatted
 		}.onFailure(logException).getOrElse { _ ->
@@ -158,12 +151,11 @@ private fun SimpleDateFormat.format(
 	date: Calendar,
 	weekdayDate: Calendar,
 ): String {
-	// Both outputs come from the same pattern, so their weekday parts appear in the same order
 	val weekdays =
 		formatToCharacterIterator(weekdayDate)
 			.runs()
-			.filter { it.second }
-			.map { it.first }
+			.filter { it.isWeekday }
+			.map { it.text }
 			.iterator()
 
 	return formatToCharacterIterator(date).runs().joinToString("") { (text, isWeekday) ->
@@ -171,9 +163,13 @@ private fun SimpleDateFormat.format(
 	}
 }
 
-/** Splits the formatted text into runs, each paired with whether it's a weekday */
-private fun AttributedCharacterIterator.runs(): List<Pair<String, Boolean>> {
-	val runs = mutableListOf<Pair<String, Boolean>>()
+private data class FormattedRun(
+	val text: String,
+	val isWeekday: Boolean,
+)
+
+private fun AttributedCharacterIterator.runs(): List<FormattedRun> {
+	val runs = mutableListOf<FormattedRun>()
 	first()
 	while (current() != CharacterIterator.DONE) {
 		val isWeekday = attributes.keys.any { it in WEEKDAY_FIELDS }
@@ -183,7 +179,7 @@ private fun AttributedCharacterIterator.runs(): List<Pair<String, Boolean>> {
 			text.append(current())
 			next()
 		}
-		runs.add(text.toString() to isWeekday)
+		runs.add(FormattedRun(text.toString(), isWeekday))
 	}
 	return runs
 }

@@ -137,7 +137,6 @@ private fun DateComponentGrid(
 ) {
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 
-	// Two 14.dp paddings, a 14.dp gap, and the label and preview line heights.
 	val tileHeight =
 		with(LocalDensity.current) {
 			42.dp +
@@ -147,7 +146,6 @@ private fun DateComponentGrid(
 					.toDp()
 		}
 
-	// Bound both rows so the surrounding sheet owns vertical scrolling.
 	LazyVerticalGrid(
 		columns = GridCells.Fixed(2),
 		modifier = modifier.height(tileHeight * 2 + 10.dp),

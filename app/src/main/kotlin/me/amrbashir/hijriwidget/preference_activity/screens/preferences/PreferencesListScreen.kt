@@ -21,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,7 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import me.amrbashir.hijriwidget.ColorMode
+import me.amrbashir.hijriwidget.DayStartMode
 import me.amrbashir.hijriwidget.R
+import me.amrbashir.hijriwidget.dayStart
 import me.amrbashir.hijriwidget.formatTime
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
@@ -84,12 +87,18 @@ internal fun PreferenceListScreen() {
 					},
 				)
 
+				val dayStart = prefsManager.dayStart()
+				val dayStartValue =
+					if (dayStart.mode == DayStartMode.Fixed) {
+						dayStart.fixedMinutes.formatTime() ?: ""
+					} else {
+						val modeLabel = stringResource(dayStart.mode.label)
+						val todaysTime = remember(dayStart) { dayStart.todaysSunEventTime() }
+						todaysTime?.let { stringResource(R.string.preferences_day_start_sun_value, modeLabel, it) }
+							?: modeLabel
+					}
 				Item(
-					label =
-						stringResource(
-							R.string.preferences_day_start_title,
-							prefsManager.dayStart.value.formatTime() ?: "",
-						),
+					label = stringResource(R.string.preferences_day_start_title, dayStartValue),
 					description = stringResource(R.string.preferences_day_start_description),
 					icon = Icons.Outlined.AccessTime,
 					onClick = {
@@ -126,7 +135,6 @@ internal fun PreferenceListScreen() {
 
 			ItemGroup(label = stringResource(R.string.preferences_appearance_group_title)) {
 				val context = LocalContext.current
-				// Samsung's lock screen draws widgets in white without a background, see [LockScreen]
 				val colorsEnabled = !widget.isLockScreen
 				val lockScreenUnsupported = stringResource(R.string.preferences_lock_screen_unsupported)
 

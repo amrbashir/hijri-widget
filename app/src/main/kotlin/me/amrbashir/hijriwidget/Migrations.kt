@@ -22,40 +22,38 @@ import me.amrbashir.hijriwidget.widget.HijriWidget
  * Version of the stored config, independent of the app version.
  * Bump it and add a step in [migrateConfig] whenever the stored config changes shape.
  *
- * - v1: global preferences in [LEGACY_PREF]
+ * - v1: global preferences in [LEGACY_PREFS_FILE]
  * - v2: per-widget preferences, explicit Arabic date locale, TEXT_SIZE renamed to FONT_SIZE, and explicit dynamic color roles
  * - v3: PADDING_START/END renamed to PADDING_LEFT/RIGHT
+ * - v4: DAY_START renamed to DAY_START_FIXED_TIME, and DAY_START_MODE added (Fixed, Maghrib or Fajr)
  */
-private const val CONFIG_VERSION = 3
+private const val CONFIG_VERSION = 4
+private const val UNVERSIONED_CONFIG_VERSION = 1
 
-/** Name of the [SharedPreferences] file holding app-level state, e.g. [CONFIG_VERSION] */
-private const val APP_PREF = "HijriWidgetApp"
+const val APP_PREFS_FILE = "HijriWidgetApp"
 private const val CONFIG_VERSION_KEY = "CONFIG_VERSION"
 
-/** Name of the [SharedPreferences] file used before preferences became per-widget */
-private const val LEGACY_PREF = "HijriWidgetPref"
+private const val LEGACY_PREFS_FILE = "HijriWidgetPref"
 
 /** Migrates the stored config to [CONFIG_VERSION], must finish before anything reads preferences */
 suspend fun migrateConfig(context: Context) {
-	val appPrefs = context.getSharedPreferences(APP_PREF, 0)
-	val legacyPrefs = context.getSharedPreferences(LEGACY_PREF, 0)
+	val appPrefs = context.getSharedPreferences(APP_PREFS_FILE, 0)
+	val legacyPrefs = context.getSharedPreferences(LEGACY_PREFS_FILE, 0)
 
 	var version =
 		when {
 			appPrefs.contains(CONFIG_VERSION_KEY) -> appPrefs.getInt(CONFIG_VERSION_KEY, CONFIG_VERSION)
-			// Versioning was added in v2, so existing global preferences are v1
-			legacyPrefs.all.isNotEmpty() -> 1
-			// New install
+			legacyPrefs.all.isNotEmpty() -> UNVERSIONED_CONFIG_VERSION
 			else -> CONFIG_VERSION
 		}
 
-	// Config is from a newer app version (i.e. the app was downgraded), leave it untouched
 	if (version > CONFIG_VERSION) return
 
 	while (version < CONFIG_VERSION) {
 		when (version) {
 			1 -> migrateV1ToV2(context, legacyPrefs)
 			2 -> migrateV2ToV3(context)
+			3 -> migrateV3ToV4(context)
 		}
 
 		version++
@@ -70,14 +68,6 @@ suspend fun migrateConfig(context: Context) {
 	}
 }
 
-// ======== //
-// v1 -> v2 //
-// ======== //
-
-/**
- * Copies the global preferences into every placed widget that has no state yet.
- * If no widget is placed, they are simply dropped and the app continues as a new install.
- */
 private suspend fun migrateV1ToV2(
 	context: Context,
 	legacyPrefs: SharedPreferences,
@@ -134,10 +124,6 @@ private suspend fun migrateV1ToV2(
 	legacyPrefs.edit(commit = true) { clear() }
 }
 
-// ======== //
-// v2 -> v3 //
-// ======== //
-
 private suspend fun migrateV2ToV3(context: Context) {
 	for (id in HijriWidget.glanceIds(context)) {
 		updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { prefs ->
@@ -149,12 +135,22 @@ private suspend fun migrateV2ToV3(context: Context) {
 	}
 }
 
+private suspend fun migrateV3ToV4(context: Context) {
+	for (id in HijriWidget.glanceIds(context)) {
+		updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { prefs ->
+			prefs.toMutablePreferences().apply {
+				rename(intPreferencesKey("DAY_START"), intPreferencesKey("DAY_START_FIXED_TIME"))
+				this[stringPreferencesKey("DAY_START_MODE")] = "Fixed"
+			}
+		}
+	}
+}
+
 private fun preserveArabicDateFormat(format: String): String =
 	parseDateFormat(format).joinToString("") { segment ->
 		"${segment.langCode ?: "ar-SA"}{${segment.format}}"
 	}
 
-// Snapshots of v2.0.0's stored defaults and accepted values, not aliases to current UI settings.
 private fun v2Defaults(supportsDynamicColors: Boolean): Preferences =
 	preferencesOf(
 		stringPreferencesKey("BG_COLOR_MODE") to "Transparent",
@@ -224,10 +220,7 @@ private fun SharedPreferences.toPreferences(): Preferences {
 			is Float -> prefs[floatPreferencesKey(key)] = value
 			is Boolean -> prefs[booleanPreferencesKey(key)] = value
 			is String -> prefs[stringPreferencesKey(key)] = value
-			is Set<*> -> {
-				@Suppress("UNCHECKED_CAST")
-				prefs[stringSetPreferencesKey(key)] = value as Set<String>
-			}
+			is Set<*> -> prefs[stringSetPreferencesKey(key)] = value.filterIsInstance<String>().toSet()
 		}
 	}
 	return prefs
