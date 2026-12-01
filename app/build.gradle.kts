@@ -1,8 +1,11 @@
+import com.mikepenz.aboutlibraries.plugin.StrictMode
 import me.amrbashir.hijriwidget.build.GenerateChangelogTask
 import me.amrbashir.hijriwidget.build.GenerateContributorsTask
+import me.amrbashir.hijriwidget.build.GenerateThirdPartyNoticesTask
 
 plugins {
 	id("com.android.application")
+	id("com.mikepenz.aboutlibraries.plugin.android")
 	id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -83,7 +86,22 @@ android {
 	}
 }
 
+aboutLibraries {
+	collect {
+		configPath = file("third-party")
+		includePlatform = false
+	}
+	library {
+		requireLicense = true
+	}
+	license {
+		strictMode = StrictMode.FAIL
+		allowedLicenses.addAll("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause")
+	}
+}
+
 dependencies {
+	implementation("com.mikepenz:aboutlibraries-core:15.3.0")
 	implementation(platform("androidx.compose:compose-bom:2025.10.00"))
 	implementation("androidx.core:core-ktx:1.17.0")
 	implementation("com.google.android.material:material:1.13.0")
@@ -123,8 +141,15 @@ tasks.register<GenerateChangelogTask>("generateChangelogFile") {
 	)
 }
 
+val generateThirdPartyNotices =
+	tasks.register<GenerateThirdPartyNoticesTask>("generateThirdPartyNotices") {
+		artifacts.from(configurations.named("releaseRuntimeClasspath"))
+		additionalNotices.set(layout.projectDirectory.dir("third-party/notices"))
+		outputFile.set(layout.buildDirectory.file("generated/resources/raw/third_party_notices.txt"))
+	}
+
 tasks.named("preBuild") {
-	dependsOn("generateGitHubContributors", "generateChangelogFile")
+	dependsOn("generateGitHubContributors", "generateChangelogFile", generateThirdPartyNotices)
 }
 
 // Utilities

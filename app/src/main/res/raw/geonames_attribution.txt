@@ -1,0 +1,14 @@
+GeoNames city and administrative data
+Source: https://www.geonames.org/
+Downloads: https://download.geonames.org/export/dump/cities500.zip
+https://download.geonames.org/export/dump/admin1CodesASCII.txt
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Hijri Widget curated this data into a smaller offline city catalog, removed aliases,
+adjusted selected place labels, translated display names into Arabic, and converted
+it to Kotlin entries and Android string resources. These changes are by Hijri Widget.
+GeoNames provides the data as is, without warranty of accuracy, timeliness or completeness.
+Snapshot used for the city catalog: 2026-11-29.
+Source cities500.zip SHA-256:
+5549eb75e0ffe4c8501fd4a8baba4244604c2630948cd754793ca8aaa927d7ac

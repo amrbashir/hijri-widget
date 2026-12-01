@@ -1,0 +1,6 @@
+IANA time-zone principal-location data
+Source: https://data.iana.org/time-zones/tzdb-2026f/zone.tab
+Release: tzdb 2026f
+License statement: https://data.iana.org/time-zones/tzdb-2026f/LICENSE
+The zone.tab data is in the public domain. Hijri Widget uses its principal locations
+and time-zone identifiers to supplement the offline catalog for remote zones.

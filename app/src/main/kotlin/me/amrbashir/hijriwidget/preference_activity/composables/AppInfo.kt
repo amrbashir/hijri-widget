@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,9 +32,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import me.amrbashir.hijriwidget.BuildConfig
 import me.amrbashir.hijriwidget.R
+import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.adaptiveIconPainterResource
+import me.amrbashir.hijriwidget.preference_activity.screens.settings.navigateToLicenses
 
 private data class QuickLink(
 	val label: Int,
@@ -68,6 +71,7 @@ private val QUICK_LINKS =
 
 @Composable
 internal fun AppInfo() {
+	val navController = LocalNavController.current
 	ItemGroup(label = stringResource(R.string.about_screen_title)) {
 		Item(
 			label = stringResource(R.string.app_name),
@@ -91,6 +95,13 @@ internal fun AppInfo() {
 				for (link in QUICK_LINKS) QuickLinkButton(link)
 			}
 		}
+
+		Item(
+			label = stringResource(R.string.licenses_title),
+			description = stringResource(R.string.licenses_description),
+			icon = Icons.Outlined.Gavel,
+			onClick = { navController.navigateToLicenses() },
+		)
 	}
 }
 

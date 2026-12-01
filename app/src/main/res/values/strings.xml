@@ -1084,4 +1084,18 @@
 	<string name="location_use_current">Use current location</string>
 	<string name="location_search_city">Search for a city</string>
 	<string name="location_permission_description">Allow location access to use your current location, or choose a city below.</string>
+
+	<string name="licenses_title">Libraries &amp; licenses</string>
+	<string name="licenses_description">Third-party libraries and data used by Hijri Widget.</string>
+	<string name="licenses_datasets">Datasets</string>
+	<string name="licenses_libraries">Libraries</string>
+	<string name="licenses_geonames_description">City data · CC BY 4.0</string>
+	<string name="licenses_iana_title">IANA time-zone data</string>
+	<string name="licenses_iana_description">Principal locations · Public domain</string>
+	<string name="licenses_notices">Copyright &amp; notices</string>
+	<string name="licenses_notices_description">Copyright notices and license files supplied with dependencies.</string>
+	<string name="licenses_source">Project / source</string>
+	<string name="licenses_public_domain">Public domain</string>
+	<string name="licenses_geonames_attribution">City names, coordinates and administrative data are provided by GeoNames under CC BY 4.0. Hijri Widget curated the dataset, adjusted selected labels, translated display names and converted it for offline use. The data is provided as is, without warranty.</string>
+	<string name="licenses_iana_attribution">Principal locations and time-zone identifiers come from IANA tzdb 2026f zone.tab. This public-domain data supplements the offline city catalog.</string>
 </resources>

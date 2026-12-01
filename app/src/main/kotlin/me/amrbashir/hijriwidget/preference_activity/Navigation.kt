@@ -20,6 +20,7 @@ import me.amrbashir.hijriwidget.preference_activity.screens.preferences.fontDest
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.layoutDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.locationDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.preferenceListDestination
+import me.amrbashir.hijriwidget.preference_activity.screens.settings.licensesDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.logsDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.settingsDestination
 
@@ -62,6 +63,7 @@ fun Navigation(
 		homeDestination()
 		settingsDestination()
 		logsDestination()
+		licensesDestination()
 		navigation(
 			route = PREFERENCES_DESTINATION,
 			startDestination = PREFERENCES_LIST_DESTINATION,

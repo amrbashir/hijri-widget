@@ -1058,4 +1058,18 @@
 	<string name="location_use_current">استخدام الموقع الحالي</string>
 	<string name="location_search_city">البحث عن مدينة</string>
 	<string name="location_permission_description">اسمح بالوصول إلى الموقع لاستخدام موقعك الحالي، أو اختر مدينة أدناه.</string>
+
+	<string name="licenses_title">المكتبات والتراخيص</string>
+	<string name="licenses_description">المكتبات والبيانات الخارجية المستخدمة في التطبيق.</string>
+	<string name="licenses_datasets">مصادر البيانات</string>
+	<string name="licenses_libraries">المكتبات</string>
+	<string name="licenses_geonames_description">بيانات المدن · CC BY 4.0</string>
+	<string name="licenses_iana_title">بيانات المناطق الزمنية من IANA</string>
+	<string name="licenses_iana_description">المواقع الرئيسية · ملكية عامة</string>
+	<string name="licenses_notices">حقوق النشر والإشعارات</string>
+	<string name="licenses_notices_description">إشعارات حقوق النشر وملفات التراخيص المرفقة بالمكتبات.</string>
+	<string name="licenses_source">المشروع / المصدر</string>
+	<string name="licenses_public_domain">ملكية عامة</string>
+	<string name="licenses_geonames_attribution">يوفّر GeoNames أسماء المدن وإحداثياتها وبياناتها الإدارية بموجب ترخيص CC BY 4.0. اختار التطبيق جزءًا من البيانات وعدّل بعض التسميات وترجم أسماء العرض وحوّلها للاستخدام دون اتصال. البيانات مقدّمة كما هي دون ضمان.</string>
+	<string name="licenses_iana_attribution">المواقع الرئيسية ومعرّفات المناطق الزمنية مأخوذة من ملف zone.tab في قاعدة IANA tzdb 2026f. هذه البيانات متاحة للملكية العامة وتكمّل قائمة المدن المتاحة دون اتصال.</string>
 </resources>
