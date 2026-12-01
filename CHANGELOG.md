@@ -10,6 +10,7 @@
 ### Fixed
 
 - Fixed back button clipping and navigation bar jumps.
+- Fixed bottom navigation sitting too close to the screen edge when the system gesture bar is hidden.
 - Improved screen reader labels and selection states for buttons, preference choices, color swatches, and navigation.
 
 ### Changed

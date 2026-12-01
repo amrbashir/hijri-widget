@@ -95,7 +95,7 @@ internal fun MainNavigationBar(modifier: Modifier = Modifier) {
 		modifier =
 			modifier
 				.navigationBarsPadding()
-				.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 0.dp),
+				.padding(16.dp),
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
 	) {
