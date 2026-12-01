@@ -128,7 +128,10 @@ internal fun LocationScreen() {
 					onEnable = state.requestLocation,
 				)
 
-				SearchCityItem(onClick = { pickingCity = true })
+				SearchCityItem(
+					location = state.location.takeUnless { SavedLocation.useDeviceLocation },
+					onClick = { pickingCity = true },
+				)
 			}
 		}
 	}
@@ -194,9 +197,13 @@ private fun LocationLoadingDescription() {
 }
 
 @Composable
-private fun SearchCityItem(onClick: () -> Unit) {
+private fun SearchCityItem(
+	location: SavedLocation?,
+	onClick: () -> Unit,
+) {
 	Item(
 		label = stringResource(R.string.location_search_city),
+		description = location?.displayName(),
 		icon = Icons.Outlined.Search,
 		verticalAlignment = Alignment.CenterVertically,
 		onClick = onClick,
