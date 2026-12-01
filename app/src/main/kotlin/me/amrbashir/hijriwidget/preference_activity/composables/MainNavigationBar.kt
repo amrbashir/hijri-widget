@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledIconButton
@@ -32,7 +33,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -46,16 +50,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.currentBackStackEntryAsState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.R
+import me.amrbashir.hijriwidget.hasRouteInHierarchy
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.LocalShowMainNavigation
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
+import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.SETTINGS_DESTINATION
 import me.amrbashir.hijriwidget.widget.HijriWidgetReceiver
 
@@ -113,7 +123,11 @@ internal fun MainNavigationBar(modifier: Modifier = Modifier) {
 			}
 		}
 
-		AddWidgetButton()
+		if (entry?.destination?.hasRouteInHierarchy(PREFERENCES_DESTINATION) == true) {
+			SaveButton()
+		} else {
+			AddWidgetButton()
+		}
 	}
 }
 
@@ -230,3 +244,43 @@ internal fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 				)
 		}
 	}
+
+@Composable
+private fun SaveButton() {
+	var saved by remember { mutableStateOf(false) }
+	val coroutineScope = rememberCoroutineScope()
+	var resetJob by remember { mutableStateOf<Job?>(null) }
+	val saveLabel = stringResource(if (saved) R.string.saved else R.string.save)
+	val saveAction =
+		rememberSaveAction {
+			resetJob?.cancel()
+			saved = true
+			resetJob =
+				coroutineScope.launch {
+					delay(3000)
+					saved = false
+				}
+		}
+
+	FilledIconButton(
+		onClick = saveAction,
+		modifier = Modifier.size(60.dp).semantics { contentDescription = saveLabel },
+		colors =
+			IconButtonDefaults.filledIconButtonColors(
+				containerColor =
+					if (saved) {
+						MaterialTheme.colorScheme.secondaryContainer
+					} else {
+						MaterialTheme.colorScheme.primary
+					},
+				contentColor =
+					if (saved) {
+						MaterialTheme.colorScheme.onSecondaryContainer
+					} else {
+						MaterialTheme.colorScheme.onPrimary
+					},
+			),
+	) {
+		Icon(imageVector = Icons.Outlined.Check, contentDescription = null)
+	}
+}
