@@ -144,6 +144,13 @@ private fun DayStartModes(
 		label = stringResource(R.string.day_start_title),
 		modifier = Modifier.selectableGroup(),
 	) {
+		MidnightItem(
+			dayStart = dayStart,
+			onClick = {
+				prefsManager.dayStartFixedMinutes.value = 0
+				prefsManager.dayStartMode.value = DayStartMode.Fixed
+			},
+		)
 		for (mode in listOf(DayStartMode.Maghrib, DayStartMode.Fajr)) {
 			SunModeItem(
 				mode = mode,
@@ -155,6 +162,25 @@ private fun DayStartModes(
 
 		FixedTimeItem(dayStart = dayStart, onClick = onFixedClick)
 	}
+}
+
+@Composable
+private fun MidnightItem(
+	dayStart: DayStart,
+	onClick: () -> Unit,
+) {
+	val selected = dayStart.mode == DayStartMode.Fixed && dayStart.fixedMinutes == 0
+	Item(
+		label = stringResource(R.string.day_start_mode_midnight),
+		description = stringResource(R.string.day_start_midnight_description),
+		modifier =
+			Modifier.selectable(
+				selected = selected,
+				role = Role.RadioButton,
+				onClick = onClick,
+			),
+		icon = { RadioIcon(selected = selected) },
+	)
 }
 
 @Composable
@@ -204,18 +230,19 @@ private fun FixedTimeItem(
 	dayStart: DayStart,
 	onClick: () -> Unit,
 ) {
+	val selected = dayStart.mode == DayStartMode.Fixed && dayStart.fixedMinutes != 0
 	Item(
 		label = stringResource(DayStartMode.Fixed.label),
 		modifier =
 			Modifier.selectable(
-				selected = dayStart.mode == DayStartMode.Fixed,
+				selected = selected,
 				role = Role.RadioButton,
 				onClick = onClick,
 			),
 		description = "${dayStart.fixedMinutes.formatTime()}\n${stringResource(
 			DayStartMode.Fixed.description,
 		)}",
-		icon = { RadioIcon(selected = dayStart.mode == DayStartMode.Fixed) },
+		icon = { RadioIcon(selected = selected) },
 	)
 }
 

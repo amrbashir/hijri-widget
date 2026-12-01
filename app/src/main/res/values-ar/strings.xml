@@ -36,6 +36,8 @@
     </string>
     <string name="day_start_title">بداية اليوم</string>
     <string name="day_start_mode_custom">وقت مخصص</string>
+    <string name="day_start_mode_midnight">منتصف الليل</string>
+    <string name="day_start_midnight_description">يبدأ اليوم الهجري عند منتصف الليل، مع بداية اليوم الميلادي</string>
     <string name="day_start_mode_maghrib">المغرب</string>
     <string name="day_start_mode_fajr">الفجر</string>
     <string name="day_start_maghrib_description">عند غروب الشمس، قبل اليوم الميلادي</string>

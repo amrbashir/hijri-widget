@@ -41,6 +41,8 @@
     </string>
     <string name="day_start_title">Day Start</string>
     <string name="day_start_mode_custom">Custom time</string>
+    <string name="day_start_mode_midnight">Midnight</string>
+    <string name="day_start_midnight_description">Start the Hijri day at midnight, with the Gregorian day</string>
     <string name="day_start_mode_maghrib">Maghrib</string>
     <string name="day_start_mode_fajr">Fajr</string>
     <string name="day_start_maghrib_description">At sunset, before the Gregorian day</string>
