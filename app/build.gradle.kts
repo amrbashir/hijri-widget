@@ -28,7 +28,7 @@ android {
 		applicationId = "me.amrbashir.hijriwidget"
 		minSdk = 26
 		targetSdk = 36
-		versionCode = 25
+		versionCode = 26
 		versionName = "2.0.1"
 		buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
 	}
