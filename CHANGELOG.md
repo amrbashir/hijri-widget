@@ -7,6 +7,11 @@
 - Added lock screen widget support, including Samsung Galaxy phones.
 - Added Maghrib (sunset) and Fajr (dawn) options to Day Start, so the Hijri day starts at your location's sunset or dawn, which changes through the year.
 
+### Fixed
+
+- Fixed back button clipping and navigation bar jumps.
+- Improved screen reader labels and selection states for buttons, preference choices, color swatches, and navigation.
+
 ### Changed
 
 - Horizontal padding now uses fixed Left and Right sides in all device languages, in both widgets and previews. Existing padding values are preserved.
