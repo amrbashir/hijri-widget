@@ -61,6 +61,41 @@ fun Item(
 
 @Composable
 fun Item(
+	label: String,
+	modifier: Modifier = Modifier,
+	icon: ImageVector,
+	iconModifier: Modifier = Modifier,
+	verticalAlignment: Alignment.Vertical = Alignment.Top,
+	labelFontFamily: FontFamily? = null,
+	enabled: Boolean = true,
+	descriptionContent: @Composable () -> Unit,
+	onClick: (() -> Unit)? = null,
+	endContent: (@Composable () -> Unit)? = null,
+	content: (@Composable () -> Unit)? = null,
+) {
+	Item(
+		icon = {
+			Icon(
+				imageVector = icon,
+				contentDescription = null,
+				modifier = iconModifier.size(24.dp),
+				tint = MaterialTheme.colorScheme.primary,
+			)
+		},
+		verticalAlignment = verticalAlignment,
+		labelFontFamily = labelFontFamily,
+		label = label,
+		modifier = modifier,
+		enabled = enabled,
+		descriptionContent = descriptionContent,
+		onClick = onClick,
+		endContent = endContent,
+		content = content,
+	)
+}
+
+@Composable
+fun Item(
 	label: String? = null,
 	modifier: Modifier = Modifier,
 	enabled: Boolean = true,
@@ -69,6 +104,43 @@ fun Item(
 	verticalAlignment: Alignment.Vertical = Alignment.Top,
 	labelFontFamily: FontFamily? = null,
 	description: String? = null,
+	onClick: (() -> Unit)? = null,
+	endContent: (@Composable () -> Unit)? = null,
+	content: (@Composable () -> Unit)? = null,
+) {
+	Item(
+		label = label,
+		modifier = modifier,
+		enabled = enabled,
+		icon = icon,
+		iconSize = iconSize,
+		verticalAlignment = verticalAlignment,
+		labelFontFamily = labelFontFamily,
+		descriptionContent = {
+			description?.let {
+				Text(
+					text = it,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
+					style = MaterialTheme.typography.bodyMedium,
+				)
+			}
+		},
+		onClick = onClick,
+		endContent = endContent,
+		content = content,
+	)
+}
+
+@Composable
+fun Item(
+	label: String? = null,
+	modifier: Modifier = Modifier,
+	enabled: Boolean = true,
+	icon: (@Composable () -> Unit)? = null,
+	iconSize: Dp = 32.dp,
+	verticalAlignment: Alignment.Vertical = Alignment.Top,
+	labelFontFamily: FontFamily? = null,
+	descriptionContent: @Composable () -> Unit,
 	onClick: (() -> Unit)? = null,
 	endContent: (@Composable () -> Unit)? = null,
 	content: (@Composable () -> Unit)? = null,
@@ -111,13 +183,7 @@ fun Item(
 							fontFamily = labelFontFamily,
 						)
 
-						description?.let {
-							Text(
-								description,
-								color = MaterialTheme.colorScheme.onSurfaceVariant,
-								style = MaterialTheme.typography.bodyMedium,
-							)
-						}
+						descriptionContent()
 					}
 
 					if (endContent != null) endContent()

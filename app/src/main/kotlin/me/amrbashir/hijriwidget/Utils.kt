@@ -4,14 +4,25 @@ import android.content.Context
 import android.icu.text.DateFormat
 import android.os.Build
 import android.util.Log
+import androidx.annotation.MainThread
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.cornerRadius
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Date
@@ -91,3 +102,37 @@ fun NavDestination.hasRouteInHierarchy(route: String): Boolean =
 	}
 
 internal fun Char.isAsciiLetter(): Boolean = this in 'a'..'z' || this in 'A'..'Z'
+
+/** Runs work on the main thread, cancelling this instance's previous task. */
+internal class SingleTaskRunner {
+	private var job: Job? = null
+
+	@get:MainThread
+	val isActive: Boolean
+		get() = job?.isActive == true
+
+	@MainThread
+	fun cancel() {
+		job?.cancel()
+	}
+
+	suspend fun <T> run(block: suspend () -> T): T =
+		withContext(Dispatchers.Main.immediate) {
+			coroutineScope {
+				cancel()
+				val task = currentCoroutineContext().job
+				job = task
+				try {
+					block()
+				} finally {
+					if (job === task) job = null
+				}
+			}
+		}
+}
+
+@Composable
+internal fun <T> rememberRecheckedOnResume(check: () -> T): T {
+	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+	return remember(lifecycleState) { check() }
+}

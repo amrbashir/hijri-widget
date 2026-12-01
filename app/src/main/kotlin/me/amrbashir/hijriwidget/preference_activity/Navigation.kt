@@ -18,6 +18,7 @@ import me.amrbashir.hijriwidget.preference_activity.screens.preferences.dateForm
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.dayStartDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.fontDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.layoutDestination
+import me.amrbashir.hijriwidget.preference_activity.screens.preferences.locationDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.preferenceListDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.logsDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.settingsDestination
@@ -68,6 +69,7 @@ fun Navigation(
 			preferenceListDestination()
 			dateFormatDestination()
 			dayStartDestination()
+			locationDestination()
 			calendarCalculationMethodDestination()
 			layoutDestination()
 			fontDestination()

@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -39,7 +43,6 @@ import me.amrbashir.hijriwidget.formatTime
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
-import me.amrbashir.hijriwidget.preference_activity.composables.LocationCard
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
@@ -83,7 +86,9 @@ internal fun DayStartScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			LocationCard()
+			ItemGroup {
+				LocationItem(location = location, onClick = { navController.navigateToLocation() })
+			}
 
 			DayStartModes(
 				prefsManager = prefsManager,
@@ -93,6 +98,36 @@ internal fun DayStartScreen() {
 			)
 		}
 	}
+}
+
+@Composable
+private fun LocationItem(
+	location: SavedLocation?,
+	onClick: () -> Unit,
+) {
+	val locationName = location?.displayName() ?: stringResource(R.string.location_not_set)
+
+	Item(
+		label = stringResource(R.string.location_title),
+		icon = Icons.Outlined.MyLocation,
+		verticalAlignment = Alignment.CenterVertically,
+		onClick = onClick,
+		endContent = {
+			Row(verticalAlignment = Alignment.CenterVertically) {
+				Text(
+					text = locationName,
+					style = MaterialTheme.typography.bodyMedium,
+					modifier = Modifier.widthIn(max = 160.dp),
+					maxLines = 1,
+					overflow = TextOverflow.Ellipsis,
+				)
+				Icon(
+					Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+					contentDescription = null,
+				)
+			}
+		},
+	)
 }
 
 @Composable

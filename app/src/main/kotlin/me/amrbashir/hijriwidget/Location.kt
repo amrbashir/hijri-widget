@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.location.Address
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
@@ -11,13 +12,17 @@ import android.os.Build
 import android.os.CancellationSignal
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import androidx.core.location.LocationManagerCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,6 +31,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.amrbashir.hijriwidget.android.AlarmReceiver
 import me.amrbashir.hijriwidget.android.HijriWidgetApp
 import me.amrbashir.hijriwidget.widget.HijriWidget
+import java.io.IOException
 import java.util.Locale
 import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.seconds
@@ -35,6 +41,14 @@ data class SavedLocation(
 	val longitude: Double,
 	val name: String?,
 ) {
+	@Composable
+	fun displayName(): String =
+		name ?: stringResource(
+			R.string.day_start_coordinates,
+			"%.2f".format(latitude),
+			"%.2f".format(longitude),
+		)
+
 	fun save() {
 		prefs.edit {
 			putLong(LATITUDE, latitude.toRawBits())
@@ -48,6 +62,19 @@ data class SavedLocation(
 		private const val LATITUDE = "LOCATION_LATITUDE"
 		private const val LONGITUDE = "LOCATION_LONGITUDE"
 		private const val NAME = "LOCATION_NAME"
+		private const val DEVICE_ENABLED = "LOCATION_DEVICE_ENABLED"
+		private val useDeviceLocationState by lazy {
+			val enabled = prefs.getBoolean(DEVICE_ENABLED, prefs.contains(LATITUDE))
+			mutableStateOf(enabled)
+		}
+
+		var useDeviceLocation: Boolean
+			get() = useDeviceLocationState.value
+			set(value) {
+				if (!value) locationRequest.cancel()
+				prefs.edit { putBoolean(DEVICE_ENABLED, value) }
+				useDeviceLocationState.value = value
+			}
 
 		private lateinit var prefs: SharedPreferences
 
@@ -58,7 +85,7 @@ data class SavedLocation(
 		}
 
 		/**
-		 * The last location read while the app was open, shared by all widgets.
+		 * The selected city or last device location, shared by all widgets.
 		 *
 		 * Widgets can't read the location themselves, the location permission
 		 * only covers the app while it's in use.
@@ -78,14 +105,17 @@ data class SavedLocation(
 	}
 }
 
-suspend fun getCurrentLocation(activity: ComponentActivity): SavedLocation? {
-	if (!hasCoarseLocationPermission(activity)) {
-		val granted = requestCoarseLocationPermission(activity)
-		if (!granted) return null
-	}
+private val locationRequest = SingleTaskRunner()
 
-	return refreshSavedLocation(activity.applicationContext)
-}
+suspend fun getCurrentLocation(activity: ComponentActivity): SavedLocation? =
+	locationRequest.run {
+		SavedLocation.useDeviceLocation = true
+		if (!hasCoarseLocationPermission(activity)) {
+			val granted = requestCoarseLocationPermission(activity)
+			if (!granted) return@run null
+		}
+		refreshSavedLocation(activity.applicationContext)
+	}
 
 fun hasCoarseLocationPermission(context: Context): Boolean {
 	val permission =
@@ -160,12 +190,7 @@ private suspend fun saveLocation(
 	val name = placeName(context, latitude, longitude)
 	val location = SavedLocation(latitude, longitude, name)
 
-	location.save()
-
-	if (moved) {
-		runCatching { HijriWidget.refreshAll(context) }.onFailure(logException)
-		runCatching { AlarmReceiver.scheduleNextUpdate(context) }.onFailure(logException)
-	}
+	location.saveAndRefresh(context)
 
 	return location
 }
@@ -182,27 +207,79 @@ private suspend fun placeName(
 
 	val geocoder = Geocoder(context, Locale.getDefault())
 
-	@Suppress("DEPRECATION")
 	val addresses =
-		withContext(Dispatchers.IO) {
-			runCatching { geocoder.getFromLocation(latitude, longitude, 1) }
-		}.onFailure(logException).getOrNull()
+		try {
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+				geocoder.getAddresses(latitude = latitude, longitude = longitude)
+			} else {
+				withContext(Dispatchers.IO) {
+					@Suppress("DEPRECATION")
+					geocoder.getFromLocation(latitude, longitude, 1)
+				}
+			}
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			logException(e)
+			null
+		}
 
 	val address = addresses?.firstOrNull() ?: return null
 
 	return address.locality ?: address.subAdminArea ?: address.adminArea ?: address.countryName
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private suspend fun Geocoder.getAddresses(
+	latitude: Double,
+	longitude: Double,
+): List<Address> {
+	val result = CompletableDeferred<List<Address>>()
+	getFromLocation(
+		latitude,
+		longitude,
+		1,
+		object : Geocoder.GeocodeListener {
+			override fun onGeocode(addresses: MutableList<Address>) {
+				result.complete(addresses)
+			}
+
+			override fun onError(errorMessage: String?) {
+				result.completeExceptionally(IOException(errorMessage))
+			}
+		},
+	)
+	return result.await()
+}
+
 fun refreshSavedLocationInBackground(context: Context) {
 	val appContext = context.applicationContext
-	if (!hasCoarseLocationPermission(appContext)) return
+	if (!SavedLocation.useDeviceLocation || !hasCoarseLocationPermission(appContext)) return
 
-	HijriWidgetApp.scope.launch {
-		runCatching { refreshSavedLocation(appContext) }.onFailure(logException)
+	HijriWidgetApp.scope.launch(Dispatchers.Main.immediate) {
+		if (!SavedLocation.useDeviceLocation) return@launch
+		if (locationRequest.isActive) return@launch
+		try {
+			locationRequest.run { refreshSavedLocation(appContext) }
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			logException(e)
+		}
 	}
 }
 
 fun isLocationEnabled(context: Context): Boolean {
 	val locationManager = context.getSystemService<LocationManager>() ?: return false
 	return LocationManagerCompat.isLocationEnabled(locationManager)
+}
+
+/** Save immediately, then update widgets in the application scope even if a sheet closes. */
+fun SavedLocation.saveAndRefresh(context: Context) {
+	save()
+	val appContext = context.applicationContext
+	HijriWidgetApp.scope.launch {
+		runCatching { HijriWidget.refreshAll(appContext) }.onFailure(logException)
+		runCatching { AlarmReceiver.scheduleNextUpdate(appContext) }.onFailure(logException)
+	}
 }
