@@ -12,6 +12,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
   format:
     name: Check formatting

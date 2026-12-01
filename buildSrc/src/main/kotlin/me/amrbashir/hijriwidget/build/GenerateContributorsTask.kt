@@ -25,7 +25,14 @@ abstract class GenerateContributorsTask : DefaultTask() {
 	@TaskAction
 	fun generate() {
 		val contributorsAPIUrl = "https://api.github.com/repos/amrbashir/hijri-widget/contributors"
-		val response = URI(contributorsAPIUrl).toURL().readText()
+		val connection = URI(contributorsAPIUrl).toURL().openConnection()
+		connection.setRequestProperty("Accept", "application/vnd.github+json")
+		connection.setRequestProperty("User-Agent", "hijri-widget-build")
+		val token = project.providers.environmentVariable("GITHUB_TOKEN").orNull
+		if (!token.isNullOrBlank()) {
+			connection.setRequestProperty("Authorization", "Bearer $token")
+		}
+		val response = connection.getInputStream().bufferedReader().use { it.readText() }
 
 		@Suppress("UNCHECKED_CAST")
 		val contributors = JsonSlurper().parseText(response) as List<Map<String, Any>>
