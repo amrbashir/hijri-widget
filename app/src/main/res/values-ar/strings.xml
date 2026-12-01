@@ -221,6 +221,7 @@
     <string name="dynamic_color_secondary_container">حاوية ثانوية ديناميكية</string>
     <string name="dynamic_color_tertiary_container">حاوية ثالثة ديناميكية</string>
     <string name="save">حفظ</string>
+    <string name="paste">لصق</string>
     <string name="saved">تم الحفظ</string>
     <string name="full_changelog">سجل التغييرات الكامل</string>
 	<string name="choose_city">اختر مدينة</string>

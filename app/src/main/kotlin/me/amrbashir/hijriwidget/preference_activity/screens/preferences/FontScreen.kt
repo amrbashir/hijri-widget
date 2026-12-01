@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
@@ -21,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Typeface
 import androidx.compose.ui.unit.dp
@@ -80,7 +83,10 @@ internal fun FontScreen() {
 				modifier = Modifier.weight(1F),
 				verticalArrangement = Arrangement.spacedBy(16.dp),
 			) {
-				ItemGroup(label = stringResource(R.string.font_family)) {
+				ItemGroup(
+					label = stringResource(R.string.font_family),
+					modifier = Modifier.selectableGroup(),
+				) {
 					choices.forEach { choice ->
 						FontChoiceItem(
 							choice = choice,
@@ -138,9 +144,9 @@ private fun FontChoiceItem(
 
 	Item(
 		label = choice.label,
+		modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
 		labelFontFamily = FontFamily(Typeface(typeface)),
 		icon = { RadioIcon(selected = selected) },
-		onClick = onClick,
 	)
 }
 

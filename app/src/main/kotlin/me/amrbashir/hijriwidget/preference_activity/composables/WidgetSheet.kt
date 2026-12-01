@@ -35,12 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalShowWidgetPreview
 import me.amrbashir.hijriwidget.preference_activity.darkLightContainerColor
 
@@ -114,7 +116,7 @@ fun WidgetSheet(
 					FilledTonalIconButton(onClick = saveAction, modifier = Modifier.size(SAVE_BUTTON_SIZE)) {
 						Icon(
 							imageVector = Icons.Outlined.Check,
-							contentDescription = null,
+							contentDescription = stringResource(R.string.save),
 						)
 					}
 

@@ -3,9 +3,12 @@ package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -47,15 +50,21 @@ internal fun CalendarCalculationMethodScreen() {
 		) {
 			ItemGroup(
 				label = stringResource(R.string.preferences_calendar_calculation_method_title),
+				modifier = Modifier.selectableGroup(),
 			) {
 				for (method in HijriDateCalculationMethod.entries) {
 					Item(
 						label = stringResource(method.label),
+						modifier =
+							Modifier.selectable(
+								selected = savedMethod.id == method.id,
+								role = Role.RadioButton,
+								onClick = {
+									prefsManager.calendarCalculationMethod.value = method
+								},
+							),
 						description = stringResource(method.description),
 						icon = { RadioIcon(selected = savedMethod.id == method.id) },
-						onClick = {
-							prefsManager.calendarCalculationMethod.value = method
-						},
 					)
 				}
 			}

@@ -20,9 +20,11 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.stringResource
 import com.godaddy.android.colorpicker.ClassicColorPicker
 import com.godaddy.android.colorpicker.HsvColor
 import kotlinx.coroutines.launch
+import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.logException
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -83,7 +85,7 @@ fun ColorPicker(
 				Icon(
 					modifier = Modifier.fillMaxHeight(),
 					imageVector = Icons.Outlined.ContentPaste,
-					contentDescription = null,
+					contentDescription = stringResource(R.string.paste),
 				)
 			}
 		},

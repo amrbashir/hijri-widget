@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.NearMe
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.navigation.NavController
@@ -140,6 +142,18 @@ private fun UseCurrentLocationItem(
 ) {
 	Item(
 		label = stringResource(R.string.location_use_current),
+		modifier =
+			Modifier.toggleable(
+				value = SavedLocation.useDeviceLocation,
+				role = Role.Switch,
+				onValueChange = { enabled ->
+					if (enabled) {
+						onEnable()
+					} else {
+						SavedLocation.useDeviceLocation = false
+					}
+				},
+			),
 		descriptionContent = {
 			if (fetching) {
 				LocationLoadingDescription()
@@ -158,13 +172,7 @@ private fun UseCurrentLocationItem(
 		endContent = {
 			Switch(
 				checked = SavedLocation.useDeviceLocation,
-				onCheckedChange = { enabled ->
-					if (enabled) {
-						onEnable()
-					} else {
-						SavedLocation.useDeviceLocation = false
-					}
-				},
+				onCheckedChange = null,
 			)
 		},
 	)

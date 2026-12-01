@@ -18,10 +18,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ItemGroup(
 	label: String? = null,
+	modifier: Modifier = Modifier,
 	headerAction: (@Composable () -> Unit)? = null,
 	content: @Composable ColumnScope.() -> Unit,
 ) {
 	Column(
+		modifier = modifier,
 		verticalArrangement = Arrangement.spacedBy(16.dp),
 	) {
 		label?.let {

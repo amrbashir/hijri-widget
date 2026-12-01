@@ -226,6 +226,7 @@
     <string name="dynamic_color_secondary_container">Dynamic secondary container</string>
     <string name="dynamic_color_tertiary_container">Dynamic tertiary container</string>
     <string name="save">Save</string>
+    <string name="paste">Paste</string>
     <string name="saved">Saved</string>
     <string name="settings_title">Settings</string>
     <string name="full_changelog">Full changelog</string>

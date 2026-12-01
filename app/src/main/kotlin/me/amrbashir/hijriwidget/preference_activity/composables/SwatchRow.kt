@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -35,8 +36,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import me.amrbashir.hijriwidget.ColorMode
@@ -59,7 +61,7 @@ internal fun SwatchRow(
 
 		FlowRow(
 			maxItemsInEachRow = itemsPerRow,
-			modifier = Modifier.fillMaxWidth(),
+			modifier = Modifier.fillMaxWidth().selectableGroup(),
 			horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
 			verticalArrangement = Arrangement.spacedBy(8.dp),
 		) {
@@ -126,12 +128,13 @@ private fun Swatch(
 					.padding(5.dp),
 		) {
 			Surface(
+				selected = selectedOption,
 				onClick = onClick,
 				enabled = enabled,
 				modifier =
 					Modifier.size(40.dp).semantics {
 						contentDescription = description
-						selected = selectedOption
+						role = Role.RadioButton
 					},
 				shape = CircleShape,
 				color = color,

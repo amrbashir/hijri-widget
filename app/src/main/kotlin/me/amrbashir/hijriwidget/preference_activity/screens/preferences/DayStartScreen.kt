@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
@@ -26,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
@@ -137,7 +140,10 @@ private fun DayStartModes(
 	location: SavedLocation?,
 	onFixedClick: () -> Unit,
 ) {
-	ItemGroup(label = stringResource(R.string.day_start_title)) {
+	ItemGroup(
+		label = stringResource(R.string.day_start_title),
+		modifier = Modifier.selectableGroup(),
+	) {
 		for (mode in listOf(DayStartMode.Maghrib, DayStartMode.Fajr)) {
 			SunModeItem(
 				mode = mode,
@@ -180,10 +186,16 @@ private fun SunModeItem(
 
 	Item(
 		label = stringResource(mode.label),
+		modifier =
+			Modifier.selectable(
+				selected = dayStart.mode == mode,
+				enabled = location != null,
+				role = Role.RadioButton,
+				onClick = onClick,
+			),
 		description = "${stringResource(mode.description)}\n$status",
 		enabled = location != null,
 		icon = icon,
-		onClick = onClick,
 	)
 }
 
@@ -194,11 +206,16 @@ private fun FixedTimeItem(
 ) {
 	Item(
 		label = stringResource(DayStartMode.Fixed.label),
+		modifier =
+			Modifier.selectable(
+				selected = dayStart.mode == DayStartMode.Fixed,
+				role = Role.RadioButton,
+				onClick = onClick,
+			),
 		description = "${dayStart.fixedMinutes.formatTime()}\n${stringResource(
 			DayStartMode.Fixed.description,
 		)}",
 		icon = { RadioIcon(selected = dayStart.mode == DayStartMode.Fixed) },
-		onClick = onClick,
 	)
 }
 
