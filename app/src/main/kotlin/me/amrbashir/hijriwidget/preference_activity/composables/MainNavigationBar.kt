@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.hasRouteInHierarchy
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
+import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.LocalShowMainNavigation
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
@@ -247,10 +248,13 @@ internal fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 
 @Composable
 private fun SaveButton() {
-	var saved by remember { mutableStateOf(false) }
+	val widget = LocalSelectedWidget.current
+	val hasUnsavedChanges = widget.prefsManager.hasUnsavedChanges
+	var saved by remember(widget.id) { mutableStateOf(false) }
 	val coroutineScope = rememberCoroutineScope()
 	var resetJob by remember { mutableStateOf<Job?>(null) }
-	val saveLabel = stringResource(if (saved) R.string.saved else R.string.save)
+	val showSaved = saved && !hasUnsavedChanges
+	val saveLabel = stringResource(if (showSaved) R.string.saved else R.string.save)
 	val saveAction =
 		rememberSaveAction {
 			resetJob?.cancel()
@@ -264,22 +268,17 @@ private fun SaveButton() {
 
 	FilledIconButton(
 		onClick = saveAction,
+		enabled = hasUnsavedChanges,
 		modifier = Modifier.size(60.dp).semantics { contentDescription = saveLabel },
 		colors =
-			IconButtonDefaults.filledIconButtonColors(
-				containerColor =
-					if (saved) {
-						MaterialTheme.colorScheme.secondaryContainer
-					} else {
-						MaterialTheme.colorScheme.primary
-					},
-				contentColor =
-					if (saved) {
-						MaterialTheme.colorScheme.onSecondaryContainer
-					} else {
-						MaterialTheme.colorScheme.onPrimary
-					},
-			),
+			if (showSaved) {
+				IconButtonDefaults.filledIconButtonColors(
+					disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+					disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+				)
+			} else {
+				IconButtonDefaults.filledIconButtonColors()
+			},
 	) {
 		Icon(imageVector = Icons.Outlined.Check, contentDescription = null)
 	}

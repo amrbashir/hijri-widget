@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- General enhancements and improvements
+
 ## [2.1.0] - 2026-12-01
 
 ### Added

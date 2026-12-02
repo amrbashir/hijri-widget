@@ -30,6 +30,8 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import me.amrbashir.hijriwidget.widget.HijriWidget
 import me.amrbashir.hijriwidget.widget.LockScreen
 import kotlin.math.roundToInt
@@ -38,6 +40,10 @@ val Color.Companion.Dark: Color get() = Color(0xFF151515)
 
 class PreferencesManager {
 	private val _preferences: MutableList<Preference<*, *>> = mutableListOf()
+	private val saveMutex = Mutex()
+
+	val hasUnsavedChanges: Boolean
+		get() = _preferences.any { it.hasUnsavedChanges }
 
 	val bgColorMode =
 		enumPreference(
@@ -241,13 +247,18 @@ class PreferencesManager {
 	suspend fun save(
 		context: Context,
 		glanceId: GlanceId,
-	) {
-		updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
-			prefs.toMutablePreferences().apply {
-				for (pref in _preferences) {
-					pref.save(this)
+	) = saveMutex.withLock {
+		val savedPrefs =
+			updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+				prefs.toMutablePreferences().apply {
+					for (pref in _preferences) {
+						pref.save(this)
+					}
 				}
 			}
+
+		for (pref in _preferences) {
+			pref.updateSavedValue(savedPrefs)
 		}
 	}
 
@@ -335,6 +346,11 @@ class Preference<T, K>(
 	private val serializer: (T) -> K,
 ) {
 	private val _value = mutableStateOf(default)
+	private val savedValue = mutableStateOf(default)
+
+	internal val hasUnsavedChanges: Boolean
+		get() = value != savedValue.value
+
 	var value: T
 		get() = _value.value
 		set(v) {
@@ -342,7 +358,12 @@ class Preference<T, K>(
 		}
 
 	fun load(prefs: Preferences) {
-		this.value =
+		updateSavedValue(prefs)
+		value = savedValue.value
+	}
+
+	internal fun updateSavedValue(prefs: Preferences) {
+		savedValue.value =
 			prefs[key]?.let { runCatching { parser(it) }.onFailure(logException).getOrNull() }
 				?: default
 	}
