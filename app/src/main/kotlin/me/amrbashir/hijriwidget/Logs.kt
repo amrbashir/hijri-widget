@@ -90,12 +90,13 @@ internal object Logs {
 		}
 	}
 
-	fun send(context: Context) {
+	fun openIssueDraft(context: Context, description: String): Boolean {
 		val current = mutableState.value
-		if (current.status != Status.Ready) return
-		
-		val onSuccess: (Boolean) -> Unit = { sent ->
-			val error = if (sent) null else R.string.no_email_app
+		val body = description.trim()
+		if (current.status != Status.Ready || body.isEmpty()) return false
+
+		val onSuccess: (Boolean) -> Unit = { opened ->
+			val error = if (opened) null else R.string.no_email_app
 			mutableState.update { it.copy(error = error) }
 		}
 		val onFailure: (Throwable) -> Unit = { failure ->
@@ -103,9 +104,10 @@ internal object Logs {
 			mutableState.update { it.copy(error = R.string.logs_send_failed) }
 		}
 
-		runCatching { sendDraftEmail(context, current.logs) }
+		return runCatching { sendDraftEmail(context, current.logs, body) }
 			.onSuccess(onSuccess)
 			.onFailure(onFailure)
+			.getOrDefault(false)
 	}
 
 	fun copy(context: Context) {
@@ -164,6 +166,7 @@ internal object Logs {
 	private fun sendDraftEmail(
 		context: Context,
 		logs: String,
+		body: String,
 	): Boolean {
 		val emailIntent = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:amr@amrbashir.me"))
 		val emailActivities =
@@ -179,10 +182,10 @@ internal object Logs {
 
 		val intents =
 			emailActivities.map { activity ->
-				createEmailIntent(activity, uri)
+				createEmailIntent(activity, uri, body)
 			}
 
-		val chooser = Intent.createChooser(intents.first(), context.getString(R.string.send_logs))
+		val chooser = Intent.createChooser(intents.first(), context.getString(R.string.open_email_app))
 		chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, intents.drop(1).toTypedArray())
 
 		context.startActivity(chooser)
@@ -212,12 +215,14 @@ internal object Logs {
 	private fun createEmailIntent(
 		activity: ComponentName,
 		uri: Uri,
+		body: String,
 	): Intent =
 		Intent(Intent.ACTION_SEND).apply {
 			component = activity
 			type = "text/plain"
 			putExtra(Intent.EXTRA_EMAIL, arrayOf("amr@amrbashir.me"))
-			putExtra(Intent.EXTRA_SUBJECT, "Hijri Widget logs")
+			putExtra(Intent.EXTRA_SUBJECT, "Hijri Widget issue report")
+			putExtra(Intent.EXTRA_TEXT, body)
 			putExtra(Intent.EXTRA_STREAM, uri)
 			clipData = ClipData.newRawUri("App logs", uri)
 			addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

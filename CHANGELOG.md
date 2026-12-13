@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Reporting an issue from Settings → Logs now requires a description. The email draft includes your description and attaches the app logs.
 - General enhancements and improvements
 
 ## [2.1.0] - 2026-12-01

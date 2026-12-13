@@ -21,14 +21,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +66,8 @@ private fun LogsScreen() {
 	val scope = rememberCoroutineScope()
 	val state by Logs.state.collectAsStateWithLifecycle()
 	var refreshing by remember { mutableStateOf(false) }
+	var showIssueDialog by rememberSaveable { mutableStateOf(false) }
+	var description by rememberSaveable { mutableStateOf("") }
 
 	fun refreshLogs() {
 		if (refreshing) return
@@ -82,7 +88,7 @@ private fun LogsScreen() {
 		LogsActions(
 			canSend = state.status == Logs.Status.Ready,
 			refreshing = refreshing,
-			onSend = { Logs.send(context) },
+			onSend = { showIssueDialog = true },
 			onCopy = { Logs.copy(context) },
 			onRefresh = ::refreshLogs,
 			onClear = { scope.launch { Logs.clear() } },
@@ -91,6 +97,45 @@ private fun LogsScreen() {
 		state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
 		
 		LogsContainer(state = state, modifier = Modifier.weight(1F).fillMaxWidth().mainNavigationBarPadding())
+	}
+
+	if (showIssueDialog) {
+		val dismiss = {
+			showIssueDialog = false
+			description = ""
+		}
+		AlertDialog(
+			onDismissRequest = dismiss,
+			title = { Text(stringResource(R.string.report_issue)) },
+			text = {
+				Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+					Text(stringResource(R.string.issue_report_hint))
+					OutlinedTextField(
+						value = description,
+						onValueChange = { description = it },
+						label = { Text(stringResource(R.string.issue_description)) },
+						placeholder = { Text(stringResource(R.string.issue_description_hint)) },
+						modifier = Modifier.fillMaxWidth(),
+						minLines = 3,
+						maxLines = 5,
+					)
+				}
+			},
+			confirmButton = {
+				TextButton(
+					enabled = description.isNotBlank() && state.status == Logs.Status.Ready,
+					onClick = {
+						if (Logs.openIssueDraft(context, description)) description = ""
+						showIssueDialog = false
+					},
+				) {
+					Text(stringResource(R.string.open_email_app))
+				}
+			},
+			dismissButton = {
+				TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) }
+			},
+		)
 	}
 }
 
@@ -109,7 +154,7 @@ private fun LogsActions(
 			enabled = canSend && !refreshing,
 			onClick = onSend,
 		) {
-			Text(stringResource(R.string.send_logs))
+			Text(stringResource(R.string.report_issue))
 		}
 		ConnectedButton(
 			modifier = Modifier.width(56.dp),

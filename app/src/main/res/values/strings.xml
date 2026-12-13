@@ -235,8 +235,12 @@
     <string name="latest_release">Latest release</string>
     <string name="contributors">Contributors</string>
     <string name="logs">Logs</string>
-    <string name="logs_description">View app logs, copy them, or send them by email</string>
-    <string name="send_logs">Send logs</string>
+    <string name="logs_description">View or copy app logs, or attach them to an issue report</string>
+    <string name="report_issue">Report an issue</string>
+    <string name="issue_report_hint">App logs will be attached to your email draft for review before you send it.</string>
+    <string name="issue_description">What happened?</string>
+    <string name="issue_description_hint">Include what you expected and how to reproduce the issue.</string>
+    <string name="open_email_app">Open email app</string>
     <string name="copy_logs">Copy logs</string>
     <string name="logs_copied">Logs copied</string>
     <string name="logs_copy_failed">Could not copy logs.</string>
