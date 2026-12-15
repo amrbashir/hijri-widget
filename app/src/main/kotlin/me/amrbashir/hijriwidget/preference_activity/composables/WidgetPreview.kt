@@ -6,17 +6,20 @@ import android.view.View
 import android.widget.TextView
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAbsoluteAlignment
@@ -28,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import me.amrbashir.hijriwidget.HijriDate
@@ -56,6 +60,17 @@ fun WidgetPreview(
 
 	val size = if (isLockScreen) LockScreen.tileSizeDp else SizeF(175F, 110F)
 
+	val settingsModifier =
+		if (onSettingsClick != null) {
+			Modifier.clickable(
+				onClickLabel = stringResource(R.string.home_screen_widget_settings),
+				role = Role.Button,
+				onClick = onSettingsClick,
+			)
+		} else {
+			Modifier
+		}
+
 	Box(
 		contentAlignment = Alignment.Center,
 		modifier =
@@ -65,7 +80,8 @@ fun WidgetPreview(
 				.fillMaxWidth()
 				// Clearing the pixels shows the home screen wallpaper behind the window,
 				// reading the wallpaper itself needs permissions not granted to regular apps
-				.drawBehind { drawRect(Color.Transparent, blendMode = BlendMode.Clear) },
+				.drawBehind { drawRect(Color.Transparent, blendMode = BlendMode.Clear) }
+				.then(settingsModifier),
 	) {
 		Box(
 			contentAlignment =
@@ -114,16 +130,19 @@ fun WidgetPreview(
 		}
 
 		if (onSettingsClick != null) {
-			FilledTonalIconButton(
-				onClick = onSettingsClick,
+			Box(
+				contentAlignment = Alignment.Center,
 				modifier =
 					Modifier
 						.align(Alignment.BottomEnd)
-						.padding(8.dp),
+						.padding(8.dp)
+						.size(40.dp)
+						.background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
 			) {
 				Icon(
 					Icons.Outlined.Settings,
-					contentDescription = stringResource(R.string.home_screen_widget_settings),
+					contentDescription = null,
+					tint = MaterialTheme.colorScheme.onSecondaryContainer,
 				)
 			}
 		}
