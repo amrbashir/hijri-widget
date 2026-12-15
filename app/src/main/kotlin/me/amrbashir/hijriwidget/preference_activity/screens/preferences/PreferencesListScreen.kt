@@ -214,10 +214,10 @@ internal fun PreferenceListScreen() {
 				) {
 					ValueSlider(
 						value = prefsManager.fontSize.value,
-						onValueChange = { prefsManager.fontSize.value = it },
+						onValueChange = { prefsManager.fontSize.value = it.roundToInt().toFloat() },
 						default = prefsManager.fontSize.default,
 						valueRange = 1F..50F,
-						steps = 50,
+						steps = 48,
 					)
 				}
 
