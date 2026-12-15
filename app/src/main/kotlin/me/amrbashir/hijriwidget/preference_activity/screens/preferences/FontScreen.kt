@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -23,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Typeface
 import androidx.compose.ui.unit.dp
@@ -36,9 +34,9 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.RadioIcon
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.systemFontFamilies
 import android.graphics.Typeface as AndroidTypeface
 
@@ -83,13 +81,15 @@ internal fun FontScreen() {
 				modifier = Modifier.weight(1F),
 				verticalArrangement = Arrangement.spacedBy(16.dp),
 			) {
-				ItemGroup(
+				SegmentedListGroup(
 					label = stringResource(R.string.font_family),
 					modifier = Modifier.selectableGroup(),
 				) {
-					choices.forEach { choice ->
+					choices.forEachIndexed { index, choice ->
 						FontChoiceItem(
 							choice = choice,
+							index = index,
+							count = choices.size,
 							selected = choice.familyName == prefsManager.textFontFamily.value.ifEmpty { null },
 							onClick = {
 								prefsManager.textFontFamily.value = choice.familyName.orEmpty()
@@ -134,6 +134,8 @@ private fun FontSearchField(
 @Composable
 private fun FontChoiceItem(
 	choice: FontChoice,
+	index: Int,
+	count: Int,
 	selected: Boolean,
 	onClick: () -> Unit,
 ) {
@@ -142,12 +144,15 @@ private fun FontChoiceItem(
 			AndroidTypeface.create(choice.familyName, AndroidTypeface.NORMAL)
 		}
 
-	Item(
-		label = choice.label,
-		modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-		labelFontFamily = FontFamily(Typeface(typeface)),
-		icon = { RadioIcon(selected = selected) },
-	)
+	SegmentedRow(
+		selected = selected,
+		onClick = onClick,
+		index = index,
+		count = count,
+		leadingContent = { RadioIcon(selected = selected) },
+	) {
+		Text(choice.label, fontFamily = FontFamily(Typeface(typeface)))
+	}
 }
 
 private data class FontChoice(

@@ -1,9 +1,13 @@
 package me.amrbashir.hijriwidget.preference_activity.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
@@ -16,8 +20,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.Changelog
 import me.amrbashir.hijriwidget.preference_activity.composables.Contributors
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
 const val SETTINGS_DESTINATION = "/Settings"
 
@@ -31,13 +34,13 @@ private fun SettingsScreen() {
 	val navController = LocalNavController.current
 	ScreenLayout {
 		ScrollableScreenColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-			ItemGroup {
-				Item(
-					label = stringResource(R.string.logs),
-					icon = Icons.Outlined.Description,
-					description = stringResource(R.string.logs_description),
-					onClick = { navController.navigate(LOGS_DESTINATION) },
-				)
+			SegmentedRow(
+				onClick = { navController.navigate(LOGS_DESTINATION) },
+				modifier = Modifier.fillMaxWidth(),
+				leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
+				supportingContent = { Text(stringResource(R.string.logs_description)) },
+			) {
+				Text(stringResource(R.string.logs))
 			}
 
 			AppInfo()

@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.TextIncrease
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,13 +40,16 @@ import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.SwatchRow
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ValueSlider
 import kotlin.math.roundToInt
 
 const val PREFERENCES_DESTINATION = "/preferences"
 const val PREFERENCES_LIST_DESTINATION = "/preferences/"
+
+private const val FUNCTIONALITY_ROW_COUNT = 4
+private const val APPEARANCE_ROW_COUNT = 7
 
 fun NavGraphBuilder.preferenceListDestination() {
 	animatedContentComposable(route = PREFERENCES_LIST_DESTINATION) { PreferenceListScreen() }
@@ -75,11 +77,13 @@ internal fun PreferenceListScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			ItemGroup(
+			SegmentedListGroup(
 				label = stringResource(R.string.preferences_functionality_group_title),
 			) {
-				Item(
+				SegmentedRow(
 					label = stringResource(R.string.preferences_date_format_title),
+					index = 0,
+					count = FUNCTIONALITY_ROW_COUNT,
 					description = stringResource(R.string.preferences_date_format_description),
 					icon = Icons.Outlined.Translate,
 					onClick = {
@@ -97,8 +101,10 @@ internal fun PreferenceListScreen() {
 						todaysTime?.let { stringResource(R.string.preferences_day_start_sun_value, modeLabel, it) }
 							?: modeLabel
 					}
-				Item(
+				SegmentedRow(
 					label = stringResource(R.string.preferences_day_start_title, dayStartValue),
+					index = 1,
+					count = FUNCTIONALITY_ROW_COUNT,
 					description = stringResource(R.string.preferences_day_start_description),
 					icon = Icons.Outlined.AccessTime,
 					onClick = {
@@ -106,8 +112,10 @@ internal fun PreferenceListScreen() {
 					},
 				)
 
-				Item(
+				SegmentedRow(
 					label = stringResource(R.string.preferences_calendar_calculation_method_title),
+					index = 2,
+					count = FUNCTIONALITY_ROW_COUNT,
 					description =
 						stringResource(
 							R.string.preferences_calendar_calculation_method_description,
@@ -118,7 +126,9 @@ internal fun PreferenceListScreen() {
 					},
 				)
 
-				Item(
+				SegmentedRow(
+					index = 3,
+					count = FUNCTIONALITY_ROW_COUNT,
 					label = stringResource(R.string.preferences_day_offset_title),
 					description = stringResource(R.string.preferences_day_offset_description),
 					icon = Icons.Outlined.MoreTime,
@@ -133,12 +143,14 @@ internal fun PreferenceListScreen() {
 				}
 			}
 
-			ItemGroup(label = stringResource(R.string.preferences_appearance_group_title)) {
-				val context = LocalContext.current
-				val colorsEnabled = !widget.isLockScreen
-				val lockScreenUnsupported = stringResource(R.string.preferences_lock_screen_unsupported)
+			val context = LocalContext.current
+			val colorsEnabled = !widget.isLockScreen
+			val lockScreenUnsupported = stringResource(R.string.preferences_lock_screen_unsupported)
 
-				Item(
+			SegmentedListGroup(label = stringResource(R.string.preferences_appearance_group_title)) {
+				SegmentedRow(
+					index = 0,
+					count = APPEARANCE_ROW_COUNT,
 					label = stringResource(R.string.text_color),
 					icon = Icons.Outlined.ColorLens,
 					enabled = colorsEnabled,
@@ -156,7 +168,9 @@ internal fun PreferenceListScreen() {
 					)
 				}
 
-				Item(
+				SegmentedRow(
+					index = 1,
+					count = APPEARANCE_ROW_COUNT,
 					label = stringResource(R.string.background_color),
 					icon = Icons.Outlined.FormatColorFill,
 					enabled = colorsEnabled,
@@ -174,24 +188,20 @@ internal fun PreferenceListScreen() {
 					)
 				}
 
-				Item(
+				SegmentedRow(
 					label = stringResource(R.string.preferences_text_shadow_title),
-					description = stringResource(R.string.preferences_text_shadow_description),
 					icon = Icons.Outlined.Brightness6,
-					endContent = {
-						Switch(
-							checked = prefsManager.textShadow.value,
-							onCheckedChange = {
-								prefsManager.textShadow.value = it
-							},
-						)
-					},
-					onClick = {
-						prefsManager.textShadow.value = !prefsManager.textShadow.value
-					},
+					checked = prefsManager.textShadow.value,
+					highlightChecked = false,
+					onClick = { prefsManager.textShadow.value = !prefsManager.textShadow.value },
+					index = 2,
+					count = APPEARANCE_ROW_COUNT,
+					supportingContent = { Text(stringResource(R.string.preferences_text_shadow_description)) },
 				)
 
-				Item(
+				SegmentedRow(
+					index = 3,
+					count = APPEARANCE_ROW_COUNT,
 					label = stringResource(R.string.preferences_font_size_title),
 					description = stringResource(R.string.preferences_font_size_description),
 					icon = Icons.Outlined.TextIncrease,
@@ -205,8 +215,10 @@ internal fun PreferenceListScreen() {
 					)
 				}
 
-				Item(
+				SegmentedRow(
 					label = stringResource(R.string.font_family),
+					index = 4,
+					count = APPEARANCE_ROW_COUNT,
 					description =
 						prefsManager.textFontFamily.value.ifEmpty {
 							stringResource(R.string.font_system_default)
@@ -215,7 +227,9 @@ internal fun PreferenceListScreen() {
 					onClick = { navController.navigateToFont() },
 				)
 
-				Item(
+				SegmentedRow(
+					index = 5,
+					count = APPEARANCE_ROW_COUNT,
 					label = stringResource(R.string.font_weight),
 					description = stringResource(R.string.font_weight_hint),
 					icon = Icons.Outlined.FormatBold,
@@ -241,16 +255,18 @@ internal fun PreferenceListScreen() {
 					}
 				}
 
-				Item(
+				SegmentedRow(
 					label = stringResource(R.string.preferences_layout_title),
+					index = 6,
+					count = APPEARANCE_ROW_COUNT,
 					description = stringResource(R.string.preferences_layout_description),
 					icon = Icons.AutoMirrored.Outlined.ViewQuilt,
 					onClick = { navController.navigateToLayout() },
 				)
 			}
 
-			ItemGroup(label = stringResource(R.string.preferences_misc_group_title)) {
-				Item(
+			SegmentedListGroup(label = stringResource(R.string.preferences_misc_group_title)) {
+				SegmentedRow(
 					label = stringResource(R.string.preferences_restore_defaults_title),
 					description = stringResource(R.string.preferences_restore_defaults_description),
 					icon = Icons.Outlined.SettingsBackupRestore,

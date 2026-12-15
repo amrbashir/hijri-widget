@@ -7,8 +7,11 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,11 +25,18 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ButtonGroupScope
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -50,7 +61,6 @@ import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
 
 const val LOGS_DESTINATION = "/Settings/Logs"
 
@@ -148,42 +158,91 @@ private fun LogsActions(
 	onRefresh: () -> Unit,
 	onClear: () -> Unit,
 ) {
-	ConnectedButtonGroup(modifier = Modifier.fillMaxWidth()) {
-		ConnectedButton(
-			modifier = Modifier.weight(1F),
-			enabled = canSend && !refreshing,
+	val reportLabel = stringResource(R.string.report_issue)
+	val copyLabel = stringResource(R.string.copy_logs)
+	val refreshLabel = stringResource(R.string.refresh_logs)
+	val clearLabel = stringResource(R.string.clear_logs)
+	val leadingShapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
+	val middleShapes = ButtonGroupDefaults.connectedMiddleButtonShapes()
+	val trailingShapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
+
+	ButtonGroup(
+		overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+		horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+		verticalAlignment = Alignment.CenterVertically,
+	) {
+		LogsAction(
+			label = reportLabel,
 			onClick = onSend,
-		) {
-			Text(stringResource(R.string.report_issue))
-		}
-		ConnectedButton(
-			modifier = Modifier.width(56.dp),
+			shapes = leadingShapes,
+			modifier = Modifier,
 			enabled = canSend && !refreshing,
-			onClick = onCopy,
+			primary = true,
 		) {
-			Icon(
-				imageVector = Icons.Outlined.ContentCopy,
-				contentDescription = stringResource(R.string.copy_logs),
-			)
+			Text(reportLabel)
 		}
-		ConnectedButton(
-			modifier = Modifier.width(56.dp),
-			enabled = !refreshing,
+		LogsAction(
+			label = copyLabel,
+			onClick = onCopy,
+			shapes = middleShapes,
+			enabled = canSend && !refreshing,
+		) {
+			Icon(Icons.Outlined.ContentCopy, contentDescription = copyLabel)
+		}
+		LogsAction(
+			label = refreshLabel,
 			onClick = onRefresh,
+			shapes = middleShapes,
+			enabled = !refreshing,
 		) {
 			RefreshIcon(loading = refreshing)
 		}
-		ConnectedButton(
-			modifier = Modifier.width(56.dp),
-			enabled = !refreshing,
+		LogsAction(
+			label = clearLabel,
 			onClick = onClear,
+			shapes = trailingShapes,
+			enabled = !refreshing,
 		) {
-			Icon(
-				imageVector = Icons.Outlined.DeleteSweep,
-				contentDescription = stringResource(R.string.clear_logs),
-			)
+			Icon(Icons.Outlined.DeleteSweep, contentDescription = clearLabel)
 		}
 	}
+}
+
+private fun ButtonGroupScope.LogsAction(
+	label: String,
+	onClick: () -> Unit,
+	shapes: ToggleButtonShapes,
+	enabled: Boolean,
+	modifier: Modifier = Modifier.width(56.dp),
+	primary: Boolean = false,
+	content: @Composable RowScope.() -> Unit,
+) {
+	customItem(
+		buttonGroupContent = {
+			val interactionSource = remember { MutableInteractionSource() }
+			Button(
+				onClick = onClick,
+				enabled = enabled,
+				modifier = modifier.animateWidth(interactionSource),
+				shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
+				colors =
+					if (primary) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+				contentPadding = PaddingValues(horizontal = 12.dp),
+				interactionSource = interactionSource,
+				content = content,
+			)
+		},
+		menuContent = { menu ->
+			DropdownMenuItem(
+				text = { Text(label) },
+				enabled = enabled,
+				onClick = {
+					menu.dismiss()
+					onClick()
+				},
+			)
+		},
+	)
 }
 
 @Composable

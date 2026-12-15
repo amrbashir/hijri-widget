@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import me.amrbashir.hijriwidget.PreferencesManager
-import me.amrbashir.hijriwidget.preference_activity.PreferenceActivityTheme
+import me.amrbashir.hijriwidget.preference_activity.ExpressiveAppTheme
 import me.amrbashir.hijriwidget.preference_activity.PreferencesProvider
 import me.amrbashir.hijriwidget.preference_activity.PreferencesScaffold
 import me.amrbashir.hijriwidget.preference_activity.changeLauncherIcon
@@ -47,7 +47,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
 		}
 
 		setContent {
-			PreferenceActivityTheme {
+			ExpressiveAppTheme {
 				PreferencesProvider(appWidgetId = appWidgetId, loading = {}) {
 					WidgetSheet(
 						onDismiss = { finish() },

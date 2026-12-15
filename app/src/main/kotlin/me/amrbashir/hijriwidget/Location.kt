@@ -109,12 +109,11 @@ private val locationRequest = SingleTaskRunner()
 
 suspend fun getCurrentLocation(activity: ComponentActivity): SavedLocation? =
 	locationRequest.run {
-		SavedLocation.useDeviceLocation = true
 		if (!hasCoarseLocationPermission(activity)) {
 			val granted = requestCoarseLocationPermission(activity)
 			if (!granted) return@run null
 		}
-		refreshSavedLocation(activity.applicationContext)
+		refreshSavedLocation(activity.applicationContext)?.also { SavedLocation.useDeviceLocation = true }
 	}
 
 fun hasCoarseLocationPermission(context: Context): Boolean {

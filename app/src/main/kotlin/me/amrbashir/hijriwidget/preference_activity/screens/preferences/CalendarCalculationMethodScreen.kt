@@ -3,12 +3,11 @@ package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -18,9 +17,9 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.RadioIcon
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
 const val CALENDAR_CALCULATION_METHOD_DESTINATION = "/preferences/calendar-calculation-method"
 
@@ -48,24 +47,23 @@ internal fun CalendarCalculationMethodScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			ItemGroup(
+			SegmentedListGroup(
 				label = stringResource(R.string.preferences_calendar_calculation_method_title),
 				modifier = Modifier.selectableGroup(),
 			) {
-				for (method in HijriDateCalculationMethod.entries) {
-					Item(
-						label = stringResource(method.label),
-						modifier =
-							Modifier.selectable(
-								selected = savedMethod.id == method.id,
-								role = Role.RadioButton,
-								onClick = {
-									prefsManager.calendarCalculationMethod.value = method
-								},
-							),
-						description = stringResource(method.description),
-						icon = { RadioIcon(selected = savedMethod.id == method.id) },
-					)
+				val methods = HijriDateCalculationMethod.entries
+				methods.forEachIndexed { index, method ->
+					val selected = savedMethod.id == method.id
+					SegmentedRow(
+						selected = selected,
+						onClick = { prefsManager.calendarCalculationMethod.value = method },
+						index = index,
+						count = methods.size,
+						supportingContent = { Text(stringResource(method.description)) },
+						leadingContent = { RadioIcon(selected = selected) },
+					) {
+						Text(stringResource(method.label))
+					}
 				}
 			}
 		}

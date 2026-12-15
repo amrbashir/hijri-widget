@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -83,7 +82,7 @@ internal fun DateEditorRow(
 
 	Surface(
 		modifier = Modifier.fillMaxWidth(),
-		shape = RoundedCornerShape(10.dp),
+		shape = MaterialTheme.shapes.large,
 		border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
 		color = MaterialTheme.colorScheme.surfaceContainerLow,
 	) {
@@ -296,9 +295,9 @@ private fun DateComponentChip(
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val accent = MaterialTheme.colorScheme.primary
-	val backgroundColor = if (selected) accent.copy(alpha = 0.25F) else Color.Transparent
-	val underline = if (selected) accent else MaterialTheme.colorScheme.outline
+	val colors = MaterialTheme.colorScheme
+	val backgroundColor = if (selected) colors.secondaryContainer else Color.Transparent
+	val underline = if (selected) colors.primary else colors.outline
 
 	Surface(
 		onClick = onClick,
@@ -306,8 +305,9 @@ private fun DateComponentChip(
 			modifier.semantics {
 				contentDescription = description
 			},
-		shape = RoundedCornerShape(4.dp),
+		shape = MaterialTheme.shapes.small,
 		color = backgroundColor,
+		contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
 	) {
 		Text(
 			preview,

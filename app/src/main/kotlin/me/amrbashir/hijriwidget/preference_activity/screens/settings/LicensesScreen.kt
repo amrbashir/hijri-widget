@@ -5,13 +5,17 @@ import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +39,8 @@ import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
 private const val LICENSES_DESTINATION = "/Settings/Licenses"
 private const val LICENSE_DETAILS_DESTINATION = "$LICENSES_DESTINATION/{componentId}"
@@ -84,62 +88,69 @@ private fun LicensesScreen() {
 	ScreenLayout {
 		LazyColumn(
 			modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
-			verticalArrangement = Arrangement.spacedBy(16.dp),
+			verticalArrangement = Arrangement.spacedBy(2.dp),
 		) {
 			item {
 				Text(
 					text = stringResource(R.string.licenses_description),
 					style = MaterialTheme.typography.bodyMedium,
+					modifier = Modifier.padding(bottom = 14.dp),
 				)
 			}
 			item {
-				ItemGroup(label = stringResource(R.string.licenses_datasets)) {
-					LicenseItem(
-						name = "GeoNames",
-						description = stringResource(R.string.licenses_geonames_description),
-						onClick = { navController.navigateToLicenseDetails("geonames") },
+				val datasets =
+					listOf(
+						DatasetEntry("geonames", "GeoNames", stringResource(R.string.licenses_geonames_description)),
+						DatasetEntry(
+							id = "iana",
+							name = stringResource(R.string.licenses_iana_title),
+							description = stringResource(R.string.licenses_iana_description),
+						),
 					)
-					LicenseItem(
-						name = stringResource(R.string.licenses_iana_title),
-						description = stringResource(R.string.licenses_iana_description),
-						onClick = { navController.navigateToLicenseDetails("iana") },
-					)
+				SegmentedListGroup(
+					label = stringResource(R.string.licenses_datasets),
+					modifier = Modifier.padding(bottom = 14.dp),
+				) {
+					datasets.forEachIndexed { index, dataset ->
+						LicenseItem(
+							name = dataset.name,
+							description = dataset.description,
+							index = index,
+							count = datasets.size,
+							onClick = { navController.navigateToLicenseDetails(dataset.id) },
+						)
+					}
 				}
 			}
 			item {
-				ItemGroup {
-					LicenseItem(
-						name = stringResource(R.string.licenses_notices),
-						description = stringResource(R.string.licenses_notices_description),
-						onClick = { navController.navigateToLicenseDetails("notices") },
-					)
-				}
+				LicenseItem(
+					name = stringResource(R.string.licenses_notices),
+					description = stringResource(R.string.licenses_notices_description),
+					onClick = { navController.navigateToLicenseDetails("notices") },
+					modifier = Modifier.padding(bottom = 14.dp),
+				)
 			}
 			item {
 				Text(
 					text = stringResource(R.string.licenses_libraries),
 					style = MaterialTheme.typography.labelLarge,
 					color = MaterialTheme.colorScheme.primary,
+					modifier = Modifier.padding(start = 16.dp, bottom = 14.dp),
 				)
 			}
 			if (libraries == null) {
 				item { LicenseLoadingIndicator() }
 			} else {
-				items(libraries.libraries, key = { it.uniqueId }) { library ->
-					ItemGroup {
-						LicenseItem(
-							name = library.name,
-							description =
-								listOfNotNull(
-									library.artifactVersion,
-									library.licenses
-										.joinToString {
-											it.name
-										},
-								).joinToString(" · "),
-							onClick = { navController.navigateToLicenseDetails(library.uniqueId) },
-						)
-					}
+				val entries = libraries.libraries
+				itemsIndexed(entries, key = { _, library -> library.uniqueId }) { index, library ->
+					val description = listOfNotNull(library.artifactVersion) + library.licenses.map { it.name }
+					LicenseItem(
+						name = library.name,
+						description = description.joinToString(" · "),
+						index = index,
+						count = entries.size,
+						onClick = { navController.navigateToLicenseDetails(library.uniqueId) },
+					)
 				}
 			}
 		}
@@ -151,18 +162,25 @@ private fun LicenseItem(
 	name: String,
 	description: String,
 	onClick: () -> Unit,
+	modifier: Modifier = Modifier,
+	index: Int = 0,
+	count: Int = 1,
 ) {
-	Item(
-		label = name,
-		description = description,
+	SegmentedRow(
 		onClick = onClick,
-		endContent = {
+		index = index,
+		count = count,
+		modifier = modifier.fillMaxWidth(),
+		supportingContent = { Text(description) },
+		trailingContent = {
 			Icon(
 				Icons.AutoMirrored.Outlined.KeyboardArrowRight,
 				contentDescription = null,
 			)
 		},
-	)
+	) {
+		Text(name)
+	}
 }
 
 @Composable
@@ -208,55 +226,33 @@ private fun LicenseDetailsScreen(componentId: String) {
 @Composable
 private fun LibraryLicenseScreen(library: Library) {
 	LocalAppBarTitle.current.value = library.name
-	val uriHandler = LocalUriHandler.current
+	val sourceLabel = stringResource(R.string.licenses_source)
 	ScreenLayout {
 		LazyColumn(
 			modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
 			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
 			item {
-				ItemGroup {
-					Item(
-						label = library.name,
-						description =
-							listOfNotNull(
-								library.artifactVersion,
-								library.uniqueId,
-								library.developers.mapNotNull { it.name }.joinToString(),
-							).joinToString("\n"),
-					)
-					val source =
-						listOfNotNull(library.website, library.scm?.url).firstOrNull {
-							it.startsWith("https://") ||
-								it.startsWith("http://")
-						}
-					if (source != null) {
-						Item(
-							label =
-								stringResource(
-									R.string.licenses_source,
-								),
-							description = source,
-							onClick = {
-								uriHandler.openUri(source)
-							},
-						)
+				val source =
+					listOfNotNull(library.website, library.scm?.url).firstOrNull {
+						it.startsWith("https://") || it.startsWith("http://")
 					}
-				}
+				val description =
+					listOfNotNull(
+						library.artifactVersion,
+						library.uniqueId,
+						library.developers.mapNotNull { it.name }.joinToString(),
+					).joinToString("\n")
+				LicenseDetails(
+					listOfNotNull(
+						LicenseDetail(library.name, description),
+						source?.let { LicenseDetail(sourceLabel, it, url = it) },
+					),
+				)
 			}
 			library.licenses.forEach { license ->
 				item {
-					ItemGroup {
-						Item(
-							label = license.name,
-							description = license.url,
-							onClick =
-								license.url
-									?.let {
-										{ uriHandler.openUri(it) }
-									},
-						)
-					}
+					LicenseDetails(listOf(LicenseDetail(license.name, license.url, url = license.url)))
 				}
 				items(
 					license.licenseContent.orEmpty().split("\n\n"),
@@ -279,31 +275,19 @@ private fun DatasetLicenseScreen(
 	LocalAppBarTitle.current.value = title
 	val license = rememberRawText(licenseResource)
 	val attribution = rememberRawText(attributionResource)
-	val uriHandler = LocalUriHandler.current
 	ScreenLayout {
 		LazyColumn(
 			modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
 			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
 			item {
-				ItemGroup {
-					Item(label = title, description = description)
-					Item(
-						label =
-							stringResource(
-								R.string.licenses_source,
-							),
-						description = source,
-						onClick = {
-							uriHandler.openUri(source)
-						},
-					)
-					Item(
-						label = licenseName,
-						description = licenseUrl,
-						onClick = { uriHandler.openUri(licenseUrl) },
-					)
-				}
+				LicenseDetails(
+					listOf(
+						LicenseDetail(title, description),
+						LicenseDetail(stringResource(R.string.licenses_source), source, url = source),
+						LicenseDetail(licenseName, licenseUrl, url = licenseUrl),
+					),
+				)
 			}
 			if (attribution != null) {
 				items(attribution.split("\n\n")) { paragraph -> LicenseParagraph(text = paragraph) }
@@ -360,9 +344,38 @@ private fun LicenseParagraph(text: String) {
 	}
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LicenseLoadingIndicator() {
 	Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-		CircularProgressIndicator()
+		LoadingIndicator()
+	}
+}
+
+private data class DatasetEntry(
+	val id: String,
+	val name: String,
+	val description: String,
+)
+
+private data class LicenseDetail(
+	val label: String,
+	val description: String?,
+	val url: String? = null,
+)
+
+@Composable
+private fun LicenseDetails(details: List<LicenseDetail>) {
+	val uriHandler = LocalUriHandler.current
+	SegmentedListGroup {
+		details.forEachIndexed { index, detail ->
+			SegmentedRow(
+				label = detail.label,
+				description = detail.description,
+				index = index,
+				count = details.size,
+				onClick = detail.url?.let { url -> { uriHandler.openUri(url) } },
+			)
+		}
 	}
 }

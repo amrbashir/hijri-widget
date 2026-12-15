@@ -1057,6 +1057,13 @@
 	<string name="clear_city_search">مسح البحث</string>
 
 	<string name="location_title">الموقع</string>
+	<string name="location_source_title">مصدر الموقع</string>
+	<string name="location_choose_city">اختر مدينة</string>
+	<string name="location_change_city">تغيير المدينة</string>
+	<string name="location_offline_city_description">ابحث عن مدينة دون اتصال بالإنترنت</string>
+	<string name="location_use_device">استخدام موقع الجهاز</string>
+	<string name="location_approximate_description">يستخدم الموقع التقريبي من أندرويد</string>
+	<string name="location_no_place">لم يتم اختيار موقع</string>
 	<string name="location_not_set">غير محدد</string>
 	<string name="location_use_current">استخدام الموقع الحالي</string>
 	<string name="location_search_city">البحث عن مدينة</string>

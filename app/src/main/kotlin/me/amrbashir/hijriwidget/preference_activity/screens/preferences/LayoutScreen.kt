@@ -42,8 +42,8 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
 private const val LAYOUT_DESTINATION = "/preferences/layout"
 
@@ -67,7 +67,7 @@ private fun LayoutScreen() {
 		) {
 			AlignmentPicker(prefsManager = prefsManager)
 
-			ItemGroup(label = stringResource(R.string.layout_padding)) {
+			SegmentedListGroup(label = stringResource(R.string.layout_padding)) {
 				PaddingPicker(prefsManager = prefsManager)
 			}
 		}
@@ -76,8 +76,12 @@ private fun LayoutScreen() {
 
 @Composable
 private fun AlignmentPicker(prefsManager: PreferencesManager) {
-	ItemGroup(label = stringResource(R.string.layout_alignment)) {
-		Item(label = stringResource(R.string.layout_horizontal)) {
+	SegmentedListGroup(label = stringResource(R.string.layout_alignment)) {
+		SegmentedRow(
+			index = 0,
+			count = 2,
+			label = stringResource(R.string.layout_horizontal),
+		) {
 			AlignmentOptions(
 				labels = listOf(R.string.layout_left, R.string.layout_center, R.string.layout_right),
 				selectedIndex = prefsManager.horizontalAlignment.value.ordinal,
@@ -86,7 +90,11 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 				},
 			)
 		}
-		Item(label = stringResource(R.string.layout_vertical)) {
+		SegmentedRow(
+			index = 1,
+			count = 2,
+			label = stringResource(R.string.layout_vertical),
+		) {
 			AlignmentOptions(
 				labels = listOf(R.string.layout_top, R.string.layout_center, R.string.layout_bottom),
 				selectedIndex = prefsManager.verticalAlignment.value.ordinal,

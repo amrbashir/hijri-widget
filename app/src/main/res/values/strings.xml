@@ -1087,6 +1087,13 @@
 	<string name="clear_city_search">Clear search</string>
 
 	<string name="location_title">Location</string>
+	<string name="location_source_title">Location source</string>
+	<string name="location_choose_city">Choose a city</string>
+	<string name="location_change_city">Change city</string>
+	<string name="location_offline_city_description">Search for a city offline</string>
+	<string name="location_use_device">Use device location</string>
+	<string name="location_approximate_description">Uses Android’s approximate location</string>
+	<string name="location_no_place">No location selected</string>
 	<string name="location_not_set">Not set</string>
 	<string name="location_use_current">Use current location</string>
 	<string name="location_search_city">Search for a city</string>

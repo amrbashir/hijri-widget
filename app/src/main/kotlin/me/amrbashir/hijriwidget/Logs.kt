@@ -90,7 +90,10 @@ internal object Logs {
 		}
 	}
 
-	fun openIssueDraft(context: Context, description: String): Boolean {
+	fun openIssueDraft(
+		context: Context,
+		description: String,
+	): Boolean {
 		val current = mutableState.value
 		val body = description.trim()
 		if (current.status != Status.Ready || body.isEmpty()) return false

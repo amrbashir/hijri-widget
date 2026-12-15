@@ -216,6 +216,7 @@ private fun AddWidgetButton() {
 				)
 			},
 			modifier = Modifier.size(60.dp),
+			shapes = IconButtonDefaults.shapes(shape = MaterialTheme.shapes.large),
 		) {
 			Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.home_screen_add_widget))
 		}
@@ -270,6 +271,7 @@ private fun SaveButton() {
 		onClick = saveAction,
 		enabled = hasUnsavedChanges,
 		modifier = Modifier.size(60.dp).semantics { contentDescription = saveLabel },
+		shapes = IconButtonDefaults.shapes(shape = MaterialTheme.shapes.large),
 		colors =
 			if (showSaved) {
 				IconButtonDefaults.filledIconButtonColors(

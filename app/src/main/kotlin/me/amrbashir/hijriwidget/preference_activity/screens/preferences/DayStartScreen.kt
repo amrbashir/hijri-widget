@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -28,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,9 +46,9 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.RadioIcon
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import java.time.ZonedDateTime
 
 const val DAY_START_DESTINATION = "/preferences/day-start"
@@ -89,9 +87,7 @@ internal fun DayStartScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			ItemGroup {
-				LocationItem(location = location, onClick = { navController.navigateToLocation() })
-			}
+			LocationItem(location = location, onClick = { navController.navigateToLocation() })
 
 			DayStartModes(
 				prefsManager = prefsManager,
@@ -110,12 +106,11 @@ private fun LocationItem(
 ) {
 	val locationName = location?.displayName() ?: stringResource(R.string.location_not_set)
 
-	Item(
+	SegmentedRow(
 		label = stringResource(R.string.location_title),
 		icon = Icons.Outlined.MyLocation,
-		verticalAlignment = Alignment.CenterVertically,
 		onClick = onClick,
-		endContent = {
+		trailingContent = {
 			Row(verticalAlignment = Alignment.CenterVertically) {
 				Text(
 					text = locationName,
@@ -140,52 +135,60 @@ private fun DayStartModes(
 	location: SavedLocation?,
 	onFixedClick: () -> Unit,
 ) {
-	ItemGroup(
+	SegmentedListGroup(
 		label = stringResource(R.string.day_start_title),
 		modifier = Modifier.selectableGroup(),
 	) {
+		val sunModes = listOf(DayStartMode.Maghrib, DayStartMode.Fajr)
+		val count = sunModes.size + 2
+
 		MidnightItem(
+			index = 0,
+			count = count,
 			dayStart = dayStart,
 			onClick = {
 				prefsManager.dayStartFixedMinutes.value = 0
 				prefsManager.dayStartMode.value = DayStartMode.Fixed
 			},
 		)
-		for (mode in listOf(DayStartMode.Maghrib, DayStartMode.Fajr)) {
+		sunModes.forEachIndexed { index, mode ->
 			SunModeItem(
 				mode = mode,
+				index = index + 1,
+				count = count,
 				dayStart = dayStart,
 				location = location,
 				onClick = { prefsManager.dayStartMode.value = mode },
 			)
 		}
 
-		FixedTimeItem(dayStart = dayStart, onClick = onFixedClick)
+		FixedTimeItem(dayStart = dayStart, index = count - 1, count = count, onClick = onFixedClick)
 	}
 }
 
 @Composable
 private fun MidnightItem(
+	index: Int,
+	count: Int,
 	dayStart: DayStart,
 	onClick: () -> Unit,
 ) {
 	val selected = dayStart.mode == DayStartMode.Fixed && dayStart.fixedMinutes == 0
-	Item(
+	DayStartModeRow(
 		label = stringResource(R.string.day_start_mode_midnight),
 		description = stringResource(R.string.day_start_midnight_description),
-		modifier =
-			Modifier.selectable(
-				selected = selected,
-				role = Role.RadioButton,
-				onClick = onClick,
-			),
-		icon = { RadioIcon(selected = selected) },
+		index = index,
+		count = count,
+		selected = selected,
+		onClick = onClick,
 	)
 }
 
 @Composable
 private fun SunModeItem(
 	mode: DayStartMode,
+	index: Int,
+	count: Int,
 	dayStart: DayStart,
 	location: SavedLocation?,
 	onClick: () -> Unit,
@@ -202,48 +205,64 @@ private fun SunModeItem(
 			else -> stringResource(R.string.day_start_no_event_today)
 		}
 
-	val icon: @Composable () -> Unit = {
-		if (location != null) {
-			RadioIcon(selected = dayStart.mode == mode)
-		} else {
-			Icon(Icons.Outlined.Lock, contentDescription = null)
-		}
-	}
-
-	Item(
+	DayStartModeRow(
 		label = stringResource(mode.label),
-		modifier =
-			Modifier.selectable(
-				selected = dayStart.mode == mode,
-				enabled = location != null,
-				role = Role.RadioButton,
-				onClick = onClick,
-			),
 		description = "${stringResource(mode.description)}\n$status",
+		index = index,
+		count = count,
+		selected = dayStart.mode == mode,
 		enabled = location != null,
-		icon = icon,
+		onClick = onClick,
 	)
 }
 
 @Composable
 private fun FixedTimeItem(
+	index: Int,
+	count: Int,
 	dayStart: DayStart,
 	onClick: () -> Unit,
 ) {
 	val selected = dayStart.mode == DayStartMode.Fixed && dayStart.fixedMinutes != 0
-	Item(
+	val description = stringResource(DayStartMode.Fixed.description)
+	DayStartModeRow(
 		label = stringResource(DayStartMode.Fixed.label),
-		modifier =
-			Modifier.selectable(
-				selected = selected,
-				role = Role.RadioButton,
-				onClick = onClick,
-			),
-		description = "${dayStart.fixedMinutes.formatTime()}\n${stringResource(
-			DayStartMode.Fixed.description,
-		)}",
-		icon = { RadioIcon(selected = selected) },
+		description = "${dayStart.fixedMinutes.formatTime()}\n$description",
+		index = index,
+		count = count,
+		selected = selected,
+		onClick = onClick,
 	)
+}
+
+@Composable
+private fun DayStartModeRow(
+	label: String,
+	description: String,
+	index: Int,
+	count: Int,
+	selected: Boolean,
+	onClick: () -> Unit,
+	enabled: Boolean = true,
+) {
+	SegmentedRow(
+		selected = selected,
+		onClick = onClick,
+		index = index,
+		count = count,
+		modifier = Modifier.fillMaxWidth(),
+		enabled = enabled,
+		leadingContent = {
+			if (enabled) {
+				RadioIcon(selected = selected)
+			} else {
+				Icon(Icons.Outlined.Lock, contentDescription = null)
+			}
+		},
+		supportingContent = { Text(description) },
+	) {
+		Text(label)
+	}
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

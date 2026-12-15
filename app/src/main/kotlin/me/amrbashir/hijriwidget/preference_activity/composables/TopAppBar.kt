@@ -1,7 +1,7 @@
 package me.amrbashir.hijriwidget.preference_activity.composables
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -25,7 +25,7 @@ import me.amrbashir.hijriwidget.widget.HijriWidget
 fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) {
 	val containerColor = MaterialTheme.colorScheme.darkLightContainerColor
 
-	LargeTopAppBar(
+	LargeFlexibleTopAppBar(
 		title = { Text(LocalAppBarTitle.current.value) },
 		colors =
 			TopAppBarDefaults.topAppBarColors(

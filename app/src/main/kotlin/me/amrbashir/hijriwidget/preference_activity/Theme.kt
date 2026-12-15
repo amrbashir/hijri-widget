@@ -3,8 +3,7 @@ package me.amrbashir.hijriwidget.preference_activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -481,28 +480,24 @@ val unspecified_scheme =
 	)
 
 @Composable
-fun PreferenceActivityTheme(
-	darkTheme: Boolean = isSystemInDarkTheme(),
-	dynamicColor: Boolean = true,
-	content: @Composable () -> Unit,
-) {
-	val colorScheme =
-		when {
-			dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-				val context = LocalContext.current
-				if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-			}
-
-			darkTheme -> darkScheme
-			else -> lightScheme
-		}
-
-	MaterialTheme(
-		colorScheme = colorScheme,
-		typography = Typography(),
+internal fun ExpressiveAppTheme(content: @Composable () -> Unit) {
+	MaterialExpressiveTheme(
+		colorScheme = deviceColorScheme(isSystemInDarkTheme()),
 		content = content,
 	)
 }
+
+@Composable
+private fun deviceColorScheme(darkTheme: Boolean): ColorScheme =
+	when {
+		Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+			val context = LocalContext.current
+			if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+		}
+
+		darkTheme -> darkScheme
+		else -> lightScheme
+	}
 
 val ColorScheme.darkLightContainerColor: Color
 	@Composable

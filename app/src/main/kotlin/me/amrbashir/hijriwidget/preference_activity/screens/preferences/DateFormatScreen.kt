@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Card
@@ -30,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -50,8 +47,8 @@ import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreen
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.VisualDateFormatEditor
 import me.amrbashir.hijriwidget.preference_activity.composables.parseDateFormatRows
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.validateDatePatternStructure
 
 const val DATE_FORMAT_DESTINATION = "/preferences/date-format"
@@ -85,11 +82,13 @@ internal fun DateFormatScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			ItemGroup(label = stringResource(R.string.date_format_group_title)) {
-				for (format in DATE_FORMAT_PRESETES) {
+			SegmentedListGroup(label = stringResource(R.string.date_format_group_title)) {
+				DATE_FORMAT_PRESETES.forEachIndexed { index, format ->
 					val selected = !prefsManager.dateIsCustomFormat.value && savedFormat == format
 					FormatOption(
 						label = HijriDate.todayFormatted(prefsManager, format),
+						index = index,
+						count = DATE_FORMAT_PRESETES.size,
 						description = null,
 						selected = selected,
 						modifier = Modifier.fillMaxWidth(),
@@ -103,7 +102,7 @@ internal fun DateFormatScreen() {
 
 			Card(
 				modifier = Modifier.fillMaxWidth(),
-				shape = RoundedCornerShape(20.dp),
+				shape = MaterialTheme.shapes.extraLarge,
 				colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
 			) {
 				FormatOption(
@@ -127,14 +126,15 @@ internal fun DateFormatScreen() {
 						modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
 					) {
 						SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-							listOf(R.string.date_format_visual, R.string.date_format_pattern).forEachIndexed {
+							val labels = listOf(R.string.date_format_visual, R.string.date_format_pattern)
+							labels.forEachIndexed {
 								index,
 								label,
 								->
 								SegmentedButton(
 									selected = showPattern == (index == 1),
 									onClick = { editingPattern = index == 1 },
-									shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
+									shape = SegmentedButtonDefaults.itemShape(index = index, count = labels.size),
 								) {
 									Text(stringResource(label))
 								}
@@ -215,22 +215,29 @@ private fun FormatOption(
 	label: String,
 	description: String?,
 	selected: Boolean,
+	index: Int = 0,
+	count: Int = 1,
 	modifier: Modifier = Modifier,
 	onClick: () -> Unit,
 ) {
-	Item(
+	SegmentedRow(
 		verticalAlignment = Alignment.CenterVertically,
-		label = label,
-		description = description,
-		modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-		icon = {
+		selected = selected,
+		onClick = onClick,
+		index = index,
+		count = count,
+		supportingContent = description?.let { { Text(it) } },
+		modifier = modifier,
+		leadingContent = {
 			RadioButton(
 				selected = selected,
 				onClick = null,
 				modifier = Modifier.size(20.dp),
 			)
 		},
-	)
+	) {
+		Text(label)
+	}
 }
 
 @Composable

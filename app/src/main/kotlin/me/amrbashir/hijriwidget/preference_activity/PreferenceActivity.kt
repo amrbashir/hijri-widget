@@ -80,7 +80,7 @@ class PreferenceActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PreferenceActivityContent() {
-	PreferenceActivityTheme {
+	ExpressiveAppTheme {
 		PreferencesProvider(
 			appWidgetId = null,
 			loading = { LoadingBackground() },

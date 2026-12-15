@@ -33,8 +33,8 @@ import androidx.core.net.toUri
 import me.amrbashir.hijriwidget.BuildConfig
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.Item
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.ItemGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.adaptiveIconPainterResource
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.navigateToLicenses
 
@@ -69,25 +69,32 @@ private val QUICK_LINKS =
 		),
 	)
 
+private const val APP_INFO_ROW_COUNT = 3
+
 @Composable
 internal fun AppInfo() {
 	val navController = LocalNavController.current
-	ItemGroup(label = stringResource(R.string.about_screen_title)) {
-		Item(
-			label = stringResource(R.string.app_name),
-			description = "${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})",
+	SegmentedListGroup(label = stringResource(R.string.about_screen_title)) {
+		SegmentedRow(
+			index = 0,
+			count = APP_INFO_ROW_COUNT,
+			supportingContent = { Text("${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})") },
 			verticalAlignment = Alignment.CenterVertically,
-			iconSize = 64.dp,
-			icon = {
+			leadingContent = {
 				Image(
 					painter = adaptiveIconPainterResource(R.mipmap.ic_launcher),
 					contentDescription = null,
 					modifier = Modifier.size(64.dp),
 				)
 			},
-		)
+		) {
+			Text(stringResource(R.string.app_name))
+		}
 
-		Item {
+		SegmentedRow(
+			index = 1,
+			count = APP_INFO_ROW_COUNT,
+		) {
 			Row(
 				horizontalArrangement = Arrangement.SpaceEvenly,
 				modifier = Modifier.fillMaxWidth(),
@@ -96,12 +103,15 @@ internal fun AppInfo() {
 			}
 		}
 
-		Item(
-			label = stringResource(R.string.licenses_title),
-			description = stringResource(R.string.licenses_description),
-			icon = Icons.Outlined.Gavel,
+		SegmentedRow(
 			onClick = { navController.navigateToLicenses() },
-		)
+			index = 2,
+			count = APP_INFO_ROW_COUNT,
+			supportingContent = { Text(stringResource(R.string.licenses_description)) },
+			leadingContent = { Icon(Icons.Outlined.Gavel, contentDescription = null) },
+		) {
+			Text(stringResource(R.string.licenses_title))
+		}
 	}
 }
 
