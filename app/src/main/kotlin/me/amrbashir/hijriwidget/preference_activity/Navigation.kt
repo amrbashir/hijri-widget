@@ -1,10 +1,14 @@
 package me.amrbashir.hijriwidget.preference_activity
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,6 +34,8 @@ fun Navigation(
 	modifier: Modifier = Modifier,
 ) {
 	val navController = LocalNavController.current
+	val motionScheme = MaterialTheme.motionScheme
+	val slideDistance = with(LocalDensity.current) { 30.dp.roundToPx() }
 
 	NavHost(
 		modifier = modifier,
@@ -37,27 +43,31 @@ fun Navigation(
 		startDestination = startDestination,
 		enterTransition = {
 			slideIntoContainer(
-				AnimatedContentTransitionScope.SlideDirection.Left,
-				animationSpec = tween(500),
-			)
+				SlideDirection.Start,
+				animationSpec = motionScheme.defaultSpatialSpec(),
+			) { offset -> offset.coerceIn(-slideDistance, slideDistance) } +
+				fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
 		},
 		exitTransition = {
 			slideOutOfContainer(
-				AnimatedContentTransitionScope.SlideDirection.Left,
-				animationSpec = tween(500),
-			)
+				SlideDirection.Start,
+				animationSpec = motionScheme.defaultSpatialSpec(),
+			) { offset -> offset.coerceIn(-slideDistance, slideDistance) } +
+				fadeOut(animationSpec = motionScheme.defaultEffectsSpec())
 		},
 		popEnterTransition = {
 			slideIntoContainer(
-				AnimatedContentTransitionScope.SlideDirection.Right,
-				animationSpec = tween(500),
-			)
+				SlideDirection.End,
+				animationSpec = motionScheme.defaultSpatialSpec(),
+			) { offset -> offset.coerceIn(-slideDistance, slideDistance) } +
+				fadeIn(animationSpec = motionScheme.defaultEffectsSpec())
 		},
 		popExitTransition = {
 			slideOutOfContainer(
-				AnimatedContentTransitionScope.SlideDirection.Right,
-				animationSpec = tween(500),
-			)
+				SlideDirection.End,
+				animationSpec = motionScheme.defaultSpatialSpec(),
+			) { offset -> offset.coerceIn(-slideDistance, slideDistance) } +
+				fadeOut(animationSpec = motionScheme.defaultEffectsSpec())
 		},
 	) {
 		homeDestination()
