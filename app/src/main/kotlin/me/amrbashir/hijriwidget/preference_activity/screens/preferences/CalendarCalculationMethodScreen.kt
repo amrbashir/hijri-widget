@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,7 +18,6 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.RadioIcon
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
@@ -60,7 +60,7 @@ internal fun CalendarCalculationMethodScreen() {
 						index = index,
 						count = methods.size,
 						supportingContent = { Text(stringResource(method.description)) },
-						leadingContent = { RadioIcon(selected = selected) },
+						leadingContent = { RadioButton(selected = selected, onClick = null) },
 					) {
 						Text(stringResource(method.label))
 					}

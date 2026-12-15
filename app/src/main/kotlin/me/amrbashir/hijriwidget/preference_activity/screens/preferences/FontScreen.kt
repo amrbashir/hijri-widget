@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -34,7 +35,6 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.RadioIcon
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.systemFontFamilies
@@ -149,7 +149,7 @@ private fun FontChoiceItem(
 		onClick = onClick,
 		index = index,
 		count = count,
-		leadingContent = { RadioIcon(selected = selected) },
+		leadingContent = { RadioButton(selected = selected, onClick = null) },
 	) {
 		Text(choice.label, fontFamily = FontFamily(Typeface(typeface)))
 	}

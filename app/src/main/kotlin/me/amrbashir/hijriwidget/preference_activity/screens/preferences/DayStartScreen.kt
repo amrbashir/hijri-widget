@@ -18,6 +18,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -46,7 +47,6 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.RadioIcon
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import java.time.ZonedDateTime
@@ -254,7 +254,7 @@ private fun DayStartModeRow(
 		enabled = enabled,
 		leadingContent = {
 			if (enabled) {
-				RadioIcon(selected = selected)
+				RadioButton(selected = selected, onClick = null)
 			} else {
 				Icon(Icons.Outlined.Lock, contentDescription = null)
 			}
