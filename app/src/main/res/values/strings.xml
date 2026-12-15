@@ -155,6 +155,7 @@
     <string name="preferences_misc_group_title">Misc.</string>
     <string name="preferences_restore_defaults_title">Restore defaults</string>
     <string name="preferences_restore_defaults_description">Restore the default preferences</string>
+    <string name="preferences_restore_defaults_confirmation">Reset all preferences for this widget to their default values? Tap Save to apply the changes.</string>
     <string name="preferences_about_title">About</string>
     <string name="reset_to_default">Reset to default</string>
     <string name="changelog">Changelog</string>
