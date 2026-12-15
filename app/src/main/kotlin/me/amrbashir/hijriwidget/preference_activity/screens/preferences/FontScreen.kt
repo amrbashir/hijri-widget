@@ -3,25 +3,16 @@ package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Typeface
@@ -35,6 +26,7 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.PickerSearchField
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.systemFontFamilies
@@ -53,7 +45,7 @@ fun NavController.navigateToFont() {
 @Composable
 internal fun FontScreen() {
 	val prefsManager = LocalSelectedWidget.current.prefsManager
-	var query by remember { mutableStateOf("") }
+	val searchField = rememberTextFieldState()
 
 	val defaultLabel = stringResource(R.string.font_system_default)
 	val defaultChoice = FontChoice(label = defaultLabel)
@@ -64,18 +56,14 @@ internal fun FontScreen() {
 	val familyChoices = families.map { family -> FontChoice(label = family, familyName = family) }
 
 	val allChoices = listOf(defaultChoice) + familyChoices
-	val choices = allChoices.filter { it.label.contains(query, ignoreCase = true) }
+	val choices = allChoices.filter { it.label.contains(searchField.text, ignoreCase = true) }
 
 	PreferenceScreenLayout {
 		Column(
 			modifier = Modifier.fillMaxSize(),
 			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
-			FontSearchField(
-				value = query,
-				onValueChange = { query = it },
-				modifier = Modifier.fillMaxWidth(),
-			)
+			PickerSearchField(state = searchField, placeholder = stringResource(R.string.font_search))
 
 			ScrollableScreenColumn(
 				modifier = Modifier.weight(1F),
@@ -105,30 +93,6 @@ internal fun FontScreen() {
 			}
 		}
 	}
-}
-
-@Composable
-private fun FontSearchField(
-	value: String,
-	onValueChange: (String) -> Unit,
-	modifier: Modifier = Modifier,
-) {
-	TextField(
-		value = value,
-		onValueChange = onValueChange,
-		placeholder = { Text(stringResource(R.string.font_search)) },
-		leadingIcon = { Icon(imageVector = Icons.Outlined.Search, contentDescription = null) },
-		shape = CircleShape,
-		colors =
-			TextFieldDefaults.colors(
-				focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
-				unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
-				focusedIndicatorColor = Color.Transparent,
-				unfocusedIndicatorColor = Color.Transparent,
-			),
-		singleLine = true,
-		modifier = modifier,
-	)
 }
 
 @Composable

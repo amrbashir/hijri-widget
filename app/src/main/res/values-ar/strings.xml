@@ -1054,7 +1054,7 @@
 	<string name="city_region_3186886">زغرب</string>
 	<string name="city_name_2657896">زيورخ</string>
 	<string name="city_region_2657896">زيورخ</string>
-	<string name="clear_city_search">مسح البحث</string>
+	<string name="clear_search">مسح البحث</string>
 
 	<string name="location_title">الموقع</string>
 	<string name="location_source_title">مصدر الموقع</string>

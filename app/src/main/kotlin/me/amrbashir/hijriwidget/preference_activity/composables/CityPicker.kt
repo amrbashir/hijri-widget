@@ -10,22 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,9 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
@@ -54,6 +41,7 @@ import me.amrbashir.hijriwidget.CityCatalog
 import me.amrbashir.hijriwidget.OfflineCity
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.logException
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.PickerSearchField
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
 private enum class CitySearchStatus { Loading, Ready, Failed }
@@ -108,41 +96,10 @@ internal fun CityPicker(
 			modifier = Modifier.fillMaxWidth().fillMaxHeight(0.85F).padding(horizontal = 20.dp),
 			verticalArrangement = Arrangement.spacedBy(12.dp),
 		) {
-			CitySearchField(state = searchField)
+			PickerSearchField(state = searchField, placeholder = stringResource(R.string.city_search))
 
 			CitySearchResults(status = status, cities = cities, onRetry = ::search, onSelect = onSelect)
 		}
-	}
-}
-
-@Composable
-private fun CitySearchField(state: TextFieldState) {
-	val keyboard = LocalSoftwareKeyboardController.current
-
-	OutlinedTextField(
-		state = state,
-		lineLimits = TextFieldLineLimits.SingleLine,
-		keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-		onKeyboardAction = { keyboard?.hide() },
-		shape = MaterialTheme.shapes.extraLarge,
-		placeholder = { Text(stringResource(R.string.city_search)) },
-		leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-		trailingIcon = {
-			if (state.text.isNotEmpty()) {
-				ClearCitySearchButton(onClick = { state.clearText() })
-			}
-		},
-		modifier = Modifier.fillMaxWidth(),
-	)
-}
-
-@Composable
-private fun ClearCitySearchButton(onClick: () -> Unit) {
-	IconButton(onClick = onClick) {
-		Icon(
-			imageVector = Icons.Outlined.Close,
-			contentDescription = stringResource(R.string.clear_city_search),
-		)
 	}
 }
 

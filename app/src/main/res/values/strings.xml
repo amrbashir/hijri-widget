@@ -1084,7 +1084,7 @@
 	<string name="city_region_3186886">Zagreb</string>
 	<string name="city_name_2657896">Zürich</string>
 	<string name="city_region_2657896">Zurich</string>
-	<string name="clear_city_search">Clear search</string>
+	<string name="clear_search">Clear search</string>
 
 	<string name="location_title">Location</string>
 	<string name="location_source_title">Location source</string>
