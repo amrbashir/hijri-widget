@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Card
@@ -28,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -82,14 +85,17 @@ internal fun DateFormatScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			SegmentedListGroup(label = stringResource(R.string.date_format_group_title)) {
+			SegmentedListGroup(
+				label = stringResource(R.string.date_format_group_title),
+				modifier = Modifier.selectableGroup(),
+			) {
+				val formatCount = DATE_FORMAT_PRESETES.size + 1
 				DATE_FORMAT_PRESETES.forEachIndexed { index, format ->
 					val selected = !prefsManager.dateIsCustomFormat.value && savedFormat == format
 					FormatOption(
 						label = HijriDate.todayFormatted(prefsManager, format),
 						index = index,
-						count = DATE_FORMAT_PRESETES.size,
-						description = null,
+						count = formatCount,
 						selected = selected,
 						modifier = Modifier.fillMaxWidth(),
 						onClick = {
@@ -98,16 +104,10 @@ internal fun DateFormatScreen() {
 						},
 					)
 				}
-			}
-
-			Card(
-				modifier = Modifier.fillMaxWidth(),
-				shape = MaterialTheme.shapes.extraLarge,
-				colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
-			) {
 				FormatOption(
 					label = stringResource(R.string.date_format_custom),
-					description = stringResource(R.string.date_format_custom_description),
+					index = DATE_FORMAT_PRESETES.size,
+					count = formatCount,
 					selected = prefsManager.dateIsCustomFormat.value,
 					modifier = Modifier.fillMaxWidth(),
 					onClick = {
@@ -119,12 +119,23 @@ internal fun DateFormatScreen() {
 						prefsManager.dateIsCustomFormat.value = true
 					},
 				)
+			}
 
-				if (prefsManager.dateIsCustomFormat.value) {
+			if (prefsManager.dateIsCustomFormat.value) {
+				Card(
+					modifier = Modifier.fillMaxWidth(),
+					shape = MaterialTheme.shapes.extraLarge,
+					colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
+				) {
 					Column(
 						verticalArrangement = Arrangement.spacedBy(16.dp),
-						modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+						modifier = Modifier.padding(16.dp),
 					) {
+						Text(
+							text = stringResource(R.string.date_format_editor_title),
+							style = MaterialTheme.typography.titleMedium,
+							modifier = Modifier.semantics { heading() },
+						)
 						SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
 							val labels = listOf(R.string.date_format_visual, R.string.date_format_pattern)
 							labels.forEachIndexed {
@@ -213,7 +224,6 @@ private fun InvalidDatePatternState(
 @Composable
 private fun FormatOption(
 	label: String,
-	description: String?,
 	selected: Boolean,
 	index: Int = 0,
 	count: Int = 1,
@@ -226,7 +236,6 @@ private fun FormatOption(
 		onClick = onClick,
 		index = index,
 		count = count,
-		supportingContent = description?.let { { Text(it) } },
 		modifier = modifier,
 		leadingContent = {
 			RadioButton(

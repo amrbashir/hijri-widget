@@ -72,7 +72,7 @@
     <string name="confirm">Confirm</string>
     <string name="date_format_group_title">Format</string>
     <string name="date_format_custom">Custom</string>
-    <string name="date_format_custom_description">Arrange date components or enter a custom pattern.</string>
+    <string name="date_format_editor_title">Custom format</string>
     <string name="date_format_visual">Visual</string>
     <string name="date_format_pattern">Pattern</string>
     <string name="date_format_guide"><![CDATA[

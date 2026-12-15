@@ -67,7 +67,7 @@
     <string name="confirm">تأكيد</string>
     <string name="date_format_group_title">الصيغة</string>
     <string name="date_format_custom">مخصص</string>
-    <string name="date_format_custom_description">رتّب أجزاء التاريخ أو أدخل صيغة مخصصة.</string>
+    <string name="date_format_editor_title">صيغة مخصصة</string>
     <string name="date_format_visual">مرئي</string>
     <string name="date_format_pattern">الصيغة</string>
     <string name="date_format_guide"><![CDATA[
