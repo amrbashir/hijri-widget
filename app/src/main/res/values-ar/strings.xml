@@ -208,6 +208,7 @@
     <string name="layout_bottom">أسفل</string>
     <string name="layout_padding">الهوامش الداخلية (dp)</string>
     <string name="layout_padding_hint">القيم بوحدة dp. يظل اليسار واليمين ثابتين مهما كانت لغة الجهاز.</string>
+    <string name="layout_padding_invalid">الرقم كبير جدًا</string>
     <string name="font_family">نوع الخط</string>
     <string name="font_system_default">الخط الافتراضي للجهاز</string>
     <string name="font_weight">وزن الخط</string>

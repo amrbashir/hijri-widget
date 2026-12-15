@@ -6,18 +6,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FormatAlignCenter
+import androidx.compose.material.icons.outlined.FormatAlignLeft
+import androidx.compose.material.icons.outlined.FormatAlignRight
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
+import androidx.compose.material.icons.outlined.VerticalAlignCenter
+import androidx.compose.material.icons.outlined.VerticalAlignTop
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,8 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -74,6 +88,8 @@ private fun LayoutScreen() {
 	}
 }
 
+// Widget alignment uses physical left and right in every layout direction.
+@Suppress("DEPRECATION")
 @Composable
 private fun AlignmentPicker(prefsManager: PreferencesManager) {
 	SegmentedListGroup(label = stringResource(R.string.layout_alignment)) {
@@ -83,7 +99,12 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 			label = stringResource(R.string.layout_horizontal),
 		) {
 			AlignmentOptions(
-				labels = listOf(R.string.layout_left, R.string.layout_center, R.string.layout_right),
+				options =
+					listOf(
+						R.string.layout_left to Icons.Outlined.FormatAlignLeft,
+						R.string.layout_center to Icons.Outlined.FormatAlignCenter,
+						R.string.layout_right to Icons.Outlined.FormatAlignRight,
+					),
 				selectedIndex = prefsManager.horizontalAlignment.value.ordinal,
 				onSelected = {
 					prefsManager.horizontalAlignment.value = HorizontalAlignment.entries[it]
@@ -96,7 +117,12 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 			label = stringResource(R.string.layout_vertical),
 		) {
 			AlignmentOptions(
-				labels = listOf(R.string.layout_top, R.string.layout_center, R.string.layout_bottom),
+				options =
+					listOf(
+						R.string.layout_top to Icons.Outlined.VerticalAlignTop,
+						R.string.layout_center to Icons.Outlined.VerticalAlignCenter,
+						R.string.layout_bottom to Icons.Outlined.VerticalAlignBottom,
+					),
 				selectedIndex = prefsManager.verticalAlignment.value.ordinal,
 				onSelected = { prefsManager.verticalAlignment.value = VerticalAlignment.entries[it] },
 			)
@@ -104,21 +130,46 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 	}
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AlignmentOptions(
-	labels: List<Int>,
+	options: List<Pair<Int, ImageVector>>,
 	selectedIndex: Int,
 	onSelected: (Int) -> Unit,
 ) {
-	SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-		labels.forEachIndexed { index, label ->
-			SegmentedButton(
-				selected = index == selectedIndex,
-				onClick = { onSelected(index) },
-				shape = SegmentedButtonDefaults.itemShape(index = index, count = labels.size),
-			) {
-				Text(stringResource(label))
-			}
+	ButtonGroup(
+		overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+		modifier = Modifier.fillMaxWidth().selectableGroup(),
+		horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+	) {
+		options.forEachIndexed { index, (label, icon) ->
+			customItem(
+				buttonGroupContent = {
+					ToggleButton(
+						checked = index == selectedIndex,
+						onCheckedChange = { onSelected(index) },
+						modifier = Modifier.weight(1F).semantics { role = Role.RadioButton },
+						shapes =
+							when (index) {
+								0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+								options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+								else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+							},
+					) {
+						Icon(icon, contentDescription = stringResource(label))
+					}
+				},
+				menuContent = { menu ->
+					DropdownMenuItem(
+						text = { Text(stringResource(label)) },
+						leadingIcon = { Icon(icon, contentDescription = null) },
+						onClick = {
+							menu.dismiss()
+							onSelected(index)
+						},
+					)
+				},
+			)
 		}
 	}
 }
@@ -153,7 +204,6 @@ private fun PaddingPicker(prefsManager: PreferencesManager) {
 			}
 
 			Row(
-				verticalAlignment = Alignment.CenterVertically,
 				horizontalArrangement = Arrangement.Absolute.spacedBy(10.dp),
 			) {
 				PaddingInput(
@@ -243,6 +293,12 @@ private fun PaddingInput(
 		label = { Text(label) },
 		singleLine = true,
 		isError = invalid,
+		supportingText =
+			if (invalid) {
+				{ Text(stringResource(R.string.layout_padding_invalid)) }
+			} else {
+				null
+			},
 		textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
 		keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
 		keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),

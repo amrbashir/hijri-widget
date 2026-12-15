@@ -213,6 +213,7 @@
     <string name="layout_bottom">Bottom</string>
     <string name="layout_padding">Padding (dp)</string>
     <string name="layout_padding_hint">Values are in dp. Left and right stay the same in all device languages.</string>
+    <string name="layout_padding_invalid">Number too large</string>
     <string name="font_family">Font family</string>
     <string name="font_system_default">System default</string>
     <string name="font_weight">Font Weight</string>
