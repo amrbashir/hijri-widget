@@ -1,7 +1,6 @@
 package me.amrbashir.hijriwidget.preference_activity.composables.ui
 
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -25,7 +24,6 @@ import com.godaddy.android.colorpicker.ClassicColorPicker
 import com.godaddy.android.colorpicker.HsvColor
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.logException
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -46,7 +44,7 @@ fun ColorPicker(
 	}
 
 	val updateColorFromHexCodeAction = { hexStr: String ->
-		hexColor = hexStr.removePrefix("#").take(8)
+		hexColor = hexStr.trim().removePrefix("#")
 		val parsedColor = hexColor.toColor()
 		if (parsedColor != null) {
 			initColor = parsedColor
@@ -56,8 +54,8 @@ fun ColorPicker(
 
 	val pasteColorFromClipboardAction: () -> Unit = {
 		coroutineScope.launch {
-			clipboard.getClipEntry()?.clipData?.getItemAt(0)?.let {
-				updateColorFromHexCodeAction(it.text.toString())
+			clipboard.getClipEntry()?.clipData?.getItemAt(0)?.text?.let {
+				updateColorFromHexCodeAction(it.toString())
 			}
 		}
 	}
@@ -73,17 +71,21 @@ fun ColorPicker(
 		)
 	}
 
+	val invalidHex = hexColor.toColor() == null
 	OutlinedTextField(
-		label = { Text("Hex Color (#AARRGGBB)") },
+		label = { Text(stringResource(R.string.color_hex_label)) },
 		modifier = Modifier.fillMaxWidth(),
 		prefix = { Text("#") },
 		value = hexColor,
 		onValueChange = updateColorFromHexCodeAction,
 		singleLine = true,
-		suffix = {
+		isError = invalidHex,
+		supportingText = {
+			if (invalidHex) Text(stringResource(R.string.color_hex_invalid))
+		},
+		trailingIcon = {
 			IconButton(onClick = pasteColorFromClipboardAction) {
 				Icon(
-					modifier = Modifier.fillMaxHeight(),
 					imageVector = Icons.Outlined.ContentPaste,
 					contentDescription = stringResource(R.string.paste),
 				)
@@ -93,20 +95,8 @@ fun ColorPicker(
 }
 
 private fun String.toColor(): Color? {
-	// Remove any leading # if present
-	var cleanHex = this.removePrefix("#")
-
-	// Append F to complete AARRGGBB format
-	if (cleanHex.length < 8) cleanHex += "f".repeat(8 - cleanHex.length)
-
-	return runCatching {
-		val a = cleanHex.substring(0, 2).hexToInt()
-		val r = cleanHex.substring(2, 4).hexToInt()
-		val g = cleanHex.substring(4, 6).hexToInt()
-		val b = cleanHex.substring(6, 8).hexToInt()
-
-		Color(r, g, b, a)
-	}.onFailure(logException).getOrNull()
+	if (length != 8 || any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) return null
+	return Color(hexToInt())
 }
 
 private fun Color.toHex(): String {

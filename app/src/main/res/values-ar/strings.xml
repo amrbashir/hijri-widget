@@ -226,6 +226,8 @@
     <string name="dynamic_color_tertiary_container">حاوية ثالثة ديناميكية</string>
     <string name="save">حفظ</string>
     <string name="paste">لصق</string>
+    <string name="color_hex_label">لون سداسي (#AARRGGBB)</string>
+    <string name="color_hex_invalid">أدخل 8 خانات سداسية عشرية (0–9، A–F).</string>
     <string name="saved">تم الحفظ</string>
     <string name="full_changelog">سجل التغييرات الكامل</string>
 	<string name="choose_city">اختر مدينة</string>
