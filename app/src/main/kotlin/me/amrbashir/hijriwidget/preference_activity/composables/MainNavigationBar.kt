@@ -1,11 +1,13 @@
 package me.amrbashir.hijriwidget.preference_activity.composables
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,8 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledIconButton
@@ -33,10 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -46,29 +42,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.navigation.compose.currentBackStackEntryAsState
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.hasRouteInHierarchy
+import me.amrbashir.hijriwidget.preference_activity.LocalMainNavigationActionSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
-import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.LocalShowMainNavigation
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
-import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.SETTINGS_DESTINATION
-import me.amrbashir.hijriwidget.widget.HijriWidgetReceiver
 
 internal data class MainDestination(
 	val route: String,
@@ -98,42 +87,36 @@ internal fun MainNavigationBar(modifier: Modifier = Modifier) {
 				.navigationBarsPadding()
 				.padding(16.dp),
 		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+		horizontalArrangement = Arrangement.Center,
 	) {
-		Row(verticalAlignment = Alignment.CenterVertically) {
-			MainNavigationBackButton(
-				enabled = currentRoute != HOME_DESTINATION,
-				onClick = { navController.navigateUp() },
-			)
+		BackButton(
+			enabled = currentRoute != HOME_DESTINATION,
+			onClick = { navController.navigateUp() },
+		)
 
-			MainNavigationPill {
-				MAIN_DESTINATIONS.forEach { destination ->
-					MainNavigationDestinationButton(
-						destination = destination,
-						selected = currentRoute == destination.route,
-						onClick = {
-							if (currentRoute != destination.route) {
-								navController.navigate(destination.route) {
-									popUpTo(HOME_DESTINATION)
-									launchSingleTop = true
-								}
+		Pill(modifier = Modifier.zIndex(1F)) {
+			MAIN_DESTINATIONS.forEach { destination ->
+				DestinationButton(
+					destination = destination,
+					selected = currentRoute == destination.route,
+					onClick = {
+						if (currentRoute != destination.route) {
+							navController.navigate(destination.route) {
+								popUpTo(HOME_DESTINATION)
+								launchSingleTop = true
 							}
-						},
-					)
-				}
+						}
+					},
+				)
 			}
 		}
 
-		if (entry?.destination?.hasRouteInHierarchy(PREFERENCES_DESTINATION) == true) {
-			SaveButton()
-		} else {
-			AddWidgetButton()
-		}
+		ActionButton()
 	}
 }
 
 @Composable
-private fun RowScope.MainNavigationBackButton(
+private fun RowScope.BackButton(
 	enabled: Boolean,
 	onClick: () -> Unit,
 ) {
@@ -170,10 +153,13 @@ private fun RowScope.MainNavigationBackButton(
 }
 
 @Composable
-private fun MainNavigationPill(content: @Composable RowScope.() -> Unit) {
+private fun Pill(
+	modifier: Modifier = Modifier,
+	content: @Composable RowScope.() -> Unit,
+) {
 	Row(
 		modifier =
-			Modifier
+			modifier
 				.clip(CircleShape)
 				.background(MaterialTheme.colorScheme.surfaceContainer)
 				.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
@@ -184,7 +170,7 @@ private fun MainNavigationPill(content: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-private fun MainNavigationDestinationButton(
+private fun DestinationButton(
 	destination: MainDestination,
 	selected: Boolean,
 	onClick: () -> Unit,
@@ -202,23 +188,45 @@ private fun MainNavigationDestinationButton(
 }
 
 @Composable
-private fun AddWidgetButton() {
-	val context = LocalContext.current
-	val widgetManager = remember { AppWidgetManager.getInstance(context) }
+private fun ActionButton() {
+	val entry by LocalNavController.current.currentBackStackEntryAsState()
+	val action = LocalMainNavigationActionSlot.current?.get(entry)
 
-	if (widgetManager.isRequestPinAppWidgetSupported) {
+	val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+	val outerEdge = if (isRtl) Alignment.Start else Alignment.End
+
+	val colors = MaterialTheme.colorScheme
+
+	AnimatedContent(
+		targetState = action,
+		contentKey = { it != null },
+		transitionSpec = {
+			val enter = expandHorizontally(expandFrom = outerEdge, clip = false) + fadeIn()
+			val exit = shrinkHorizontally(shrinkTowards = outerEdge, clip = false) + fadeOut()
+			(enter togetherWith exit) using null
+		},
+		label = "Navigation action",
+	) { displayedAction ->
+		if (displayedAction == null) return@AnimatedContent
+
 		FilledIconButton(
-			onClick = {
-				widgetManager.requestPinAppWidget(
-					ComponentName(context, HijriWidgetReceiver::class.java),
-					null,
-					null,
-				)
-			},
-			modifier = Modifier.size(60.dp),
-			shapes = IconButtonDefaults.shapes(shape = MaterialTheme.shapes.large),
+			onClick = { action?.onClick?.invoke() },
+			modifier = Modifier.padding(start = 10.dp).size(60.dp),
+			shapes =
+				IconButtonDefaults.shapes(
+					shape = MaterialTheme.shapes.large,
+					pressedShape = CircleShape,
+				),
+			colors =
+				IconButtonDefaults.filledIconButtonColors(
+					containerColor = colors.primary,
+					contentColor = colors.onPrimary,
+				),
 		) {
-			Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.home_screen_add_widget))
+			Icon(
+				imageVector = displayedAction.icon,
+				contentDescription = stringResource(displayedAction.label),
+			)
 		}
 	}
 }
@@ -246,42 +254,3 @@ internal fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 				)
 		}
 	}
-
-@Composable
-private fun SaveButton() {
-	val widget = LocalSelectedWidget.current
-	val hasUnsavedChanges = widget.prefsManager.hasUnsavedChanges
-	var saved by remember(widget.id) { mutableStateOf(false) }
-	val coroutineScope = rememberCoroutineScope()
-	var resetJob by remember { mutableStateOf<Job?>(null) }
-	val showSaved = saved && !hasUnsavedChanges
-	val saveLabel = stringResource(if (showSaved) R.string.saved else R.string.save)
-	val saveAction =
-		rememberSaveAction {
-			resetJob?.cancel()
-			saved = true
-			resetJob =
-				coroutineScope.launch {
-					delay(3000)
-					saved = false
-				}
-		}
-
-	FilledIconButton(
-		onClick = saveAction,
-		enabled = hasUnsavedChanges,
-		modifier = Modifier.size(60.dp).semantics { contentDescription = saveLabel },
-		shapes = IconButtonDefaults.shapes(shape = MaterialTheme.shapes.large),
-		colors =
-			if (showSaved) {
-				IconButtonDefaults.filledIconButtonColors(
-					disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-					disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-				)
-			} else {
-				IconButtonDefaults.filledIconButtonColors()
-			},
-	) {
-		Icon(imageVector = Icons.Outlined.Check, contentDescription = null)
-	}
-}

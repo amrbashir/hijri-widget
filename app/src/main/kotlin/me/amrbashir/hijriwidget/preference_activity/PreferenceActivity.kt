@@ -41,6 +41,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.android.HijriWidgetApp
+import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationActionSlot
 import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationBar
 import me.amrbashir.hijriwidget.preference_activity.composables.TopAppBar
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBlur
@@ -164,6 +165,8 @@ fun PreferencesScaffold(
 	showMainNavigation: Boolean = true,
 	topBar: @Composable () -> Unit = {},
 ) {
+	val mainNavigationActionSlot =
+		if (showMainNavigation) remember { MainNavigationActionSlot() } else null
 	Scaffold(
 		containerColor = MaterialTheme.colorScheme.darkLightContainerColor,
 		snackbarHost = { SnackbarHost(hostState = LocalSnackBarHostState.current) },
@@ -189,6 +192,7 @@ fun PreferencesScaffold(
 					.padding(contentInsets),
 		) {
 			CompositionLocalProvider(
+				LocalMainNavigationActionSlot provides mainNavigationActionSlot,
 				LocalSharedTransitionScope provides this,
 				LocalShowMainNavigation provides showMainNavigation,
 			) {

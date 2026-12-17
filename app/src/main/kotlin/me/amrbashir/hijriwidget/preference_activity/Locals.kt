@@ -13,6 +13,7 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.navigation.NavHostController
 import me.amrbashir.hijriwidget.PreferencesManager
+import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationActionSlot
 import me.amrbashir.hijriwidget.widget.HijriWidget
 import me.amrbashir.hijriwidget.widget.LockScreen
 
@@ -109,3 +110,5 @@ val LocalOpenWidgetPrefs =
 val LocalShowWidgetPreview = compositionLocalOf { true }
 
 val LocalShowMainNavigation = compositionLocalOf { true }
+
+internal val LocalMainNavigationActionSlot = compositionLocalOf<MainNavigationActionSlot?> { null }

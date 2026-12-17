@@ -48,6 +48,7 @@ import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.SharedWidgetPreview
+import me.amrbashir.hijriwidget.preference_activity.composables.provideMainNavigationAction
 import me.amrbashir.hijriwidget.widget.HijriWidgetReceiver
 
 const val HOME_DESTINATION = "/"
@@ -87,6 +88,14 @@ private fun HomeScreen() {
 			ComponentName(context, HijriWidgetReceiver::class.java),
 			null,
 			null,
+		)
+	}
+
+	if (canAddWidget) {
+		provideMainNavigationAction(
+			icon = Icons.Outlined.Add,
+			label = R.string.home_screen_add_widget,
+			onClick = addWidget,
 		)
 	}
 
