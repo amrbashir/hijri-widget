@@ -3,6 +3,8 @@ package me.amrbashir.hijriwidget.preference_activity.composables
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,6 +41,8 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Interpolatable
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -196,6 +200,7 @@ private fun ActionButton() {
 	val outerEdge = if (isRtl) Alignment.Start else Alignment.End
 
 	val colors = MaterialTheme.colorScheme
+	val motionScheme = MaterialTheme.motionScheme
 
 	AnimatedContent(
 		targetState = action,
@@ -209,12 +214,24 @@ private fun ActionButton() {
 	) { displayedAction ->
 		if (displayedAction == null) return@AnimatedContent
 
+		val cornerProgress by transition.animateFloat(
+			transitionSpec = { motionScheme.fastSpatialSpec() },
+			label = "Navigation action shape",
+		) { state -> if (state == EnterExitState.PostExit) 1F else 0F }
+		val restingShape = MaterialTheme.shapes.large
+		val buttonShape =
+			when {
+				cornerProgress <= 0F -> restingShape
+				cornerProgress >= 1F -> CircleShape
+				else -> Interpolatable.lerp(restingShape, CircleShape, cornerProgress) as Shape
+			}
+
 		FilledIconButton(
 			onClick = { action?.onClick?.invoke() },
 			modifier = Modifier.padding(start = 10.dp).size(60.dp),
 			shapes =
 				IconButtonDefaults.shapes(
-					shape = MaterialTheme.shapes.large,
+					shape = buttonShape,
 					pressedShape = CircleShape,
 				),
 			colors =
