@@ -44,7 +44,7 @@ import java.util.UUID
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-internal fun VisualDateFormatEditor(
+fun VisualDateFormatEditor(
 	initialRows: List<DateFormatRow>,
 	onPatternChange: (String) -> Unit,
 ) {
@@ -246,7 +246,7 @@ private fun SharedTransitionScope.AnimatedDateComponentOptions(
 	}
 }
 
-internal enum class DateComponentKind(
+enum class DateComponentKind(
 	val patterns: List<String> = emptyList(),
 	val defaultPattern: String = "",
 ) {
@@ -258,7 +258,7 @@ internal enum class DateComponentKind(
 	RawPattern,
 }
 
-internal val DateComponentKind.label: Int
+val DateComponentKind.label: Int
 	get() =
 		when (this) {
 			DateComponentKind.Day -> R.string.date_editor_day
@@ -269,17 +269,17 @@ internal val DateComponentKind.label: Int
 			DateComponentKind.RawPattern -> R.string.date_editor_pattern
 		}
 
-internal data class DateFormatComponent(
+data class DateFormatComponent(
 	val kind: DateComponentKind,
 	val value: String,
 	val languageTag: String? = null,
 	val id: String = UUID.randomUUID().toString(),
 )
 
-internal val DateFormatComponent.isLineBreak: Boolean
+val DateFormatComponent.isLineBreak: Boolean
 	get() = kind == DateComponentKind.Text && value == "\n"
 
-internal fun DateFormatComponent.toDatePattern(): String {
+fun DateFormatComponent.toDatePattern(): String {
 	if (value.isEmpty()) return ""
 
 	val body =
@@ -292,7 +292,7 @@ internal fun DateFormatComponent.toDatePattern(): String {
 	return "${languageTag.orEmpty()}{$body}"
 }
 
-internal enum class DateSeparator(
+enum class DateSeparator(
 	val value: String,
 ) {
 	Space(" "),
@@ -323,18 +323,18 @@ internal enum class DateSeparator(
 			)
 }
 
-internal data class DateFormatRow(
+data class DateFormatRow(
 	val components: List<DateFormatComponent> = emptyList(),
 	val id: String = UUID.randomUUID().toString(),
 )
 
-internal data class DateComponentPosition(
+data class DateComponentPosition(
 	val rowId: String,
 	val beforeId: String? = null,
 )
 
 /** Returns null for malformed quotes or groups, preserving the original raw pattern. */
-internal fun parseDateFormatRows(pattern: String): List<DateFormatRow>? {
+fun parseDateFormatRows(pattern: String): List<DateFormatRow>? {
 	if (validateDatePatternStructure(pattern) != null) return null
 
 	val rows = mutableListOf(mutableListOf<DateFormatComponent>())
@@ -418,12 +418,12 @@ internal fun parseDateFormatRows(pattern: String): List<DateFormatRow>? {
 	return rows.map { DateFormatRow(it.toList()) }
 }
 
-internal fun List<DateFormatRow>.toDatePattern(): String =
+fun List<DateFormatRow>.toDatePattern(): String =
 	joinToString("\n") { row ->
 		row.components.joinToString("") { it.toDatePattern() }
 	}
 
-internal fun List<DateFormatRow>.insertComponent(
+fun List<DateFormatRow>.insertComponent(
 	component: DateFormatComponent,
 	at: DateComponentPosition,
 ): List<DateFormatRow> =
@@ -444,7 +444,7 @@ internal fun List<DateFormatRow>.insertComponent(
 		listOf(row.copy(components = components))
 	}
 
-internal fun List<DateFormatRow>.moveComponent(
+fun List<DateFormatRow>.moveComponent(
 	id: String,
 	at: DateComponentPosition,
 ): List<DateFormatRow> {
@@ -458,16 +458,14 @@ internal fun List<DateFormatRow>.moveComponent(
 	return remainingRows.insertComponent(component, at)
 }
 
-internal fun List<DateFormatRow>.replaceComponent(
-	replacement: DateFormatComponent,
-): List<DateFormatRow> =
+fun List<DateFormatRow>.replaceComponent(replacement: DateFormatComponent): List<DateFormatRow> =
 	map { row ->
 		val components = row.components.map { if (it.id == replacement.id) replacement else it }
 		row.copy(components = components)
 	}
 
-internal fun List<DateFormatRow>.deleteComponent(id: String): List<DateFormatRow> =
+fun List<DateFormatRow>.deleteComponent(id: String): List<DateFormatRow> =
 	map { row -> row.copy(components = row.components.filterNot { it.id == id }) }
 
-internal fun List<DateFormatRow>.deleteRow(id: String): List<DateFormatRow> =
+fun List<DateFormatRow>.deleteRow(id: String): List<DateFormatRow> =
 	filterNot { it.id == id }.ifEmpty { listOf(DateFormatRow()) }

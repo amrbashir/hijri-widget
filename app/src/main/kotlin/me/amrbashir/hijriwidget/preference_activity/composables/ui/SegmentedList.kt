@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 private val segmentSpacing = 2.dp
 
 @Composable
-internal fun SegmentedListGroup(
+fun SegmentedListGroup(
 	label: String? = null,
 	modifier: Modifier = Modifier,
 	headerAction: (@Composable () -> Unit)? = null,
@@ -71,7 +71,7 @@ private fun ListSectionHeader(
 }
 
 @Composable
-internal fun SegmentedRow(
+fun SegmentedRow(
 	label: String,
 	index: Int = 0,
 	count: Int = 1,
@@ -98,7 +98,7 @@ internal fun SegmentedRow(
 }
 
 @Composable
-internal fun SegmentedRow(
+fun SegmentedRow(
 	label: String,
 	index: Int = 0,
 	count: Int = 1,
@@ -138,7 +138,7 @@ internal fun SegmentedRow(
 }
 
 @Composable
-internal fun SegmentedRow(
+fun SegmentedRow(
 	index: Int = 0,
 	count: Int = 1,
 	modifier: Modifier = Modifier,
@@ -197,7 +197,7 @@ internal fun SegmentedRow(
 }
 
 @Composable
-internal fun SegmentedRow(
+fun SegmentedRow(
 	label: String,
 	checked: Boolean,
 	onClick: () -> Unit,

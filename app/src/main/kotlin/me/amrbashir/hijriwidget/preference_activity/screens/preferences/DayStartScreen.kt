@@ -73,7 +73,7 @@ fun DayStart.todaysSunEventTime(): String? =
 		?.formatTime()
 
 @Composable
-internal fun DayStartScreen() {
+fun DayStartScreen() {
 	val navController = LocalNavController.current
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 	val dayStart = prefsManager.dayStart()

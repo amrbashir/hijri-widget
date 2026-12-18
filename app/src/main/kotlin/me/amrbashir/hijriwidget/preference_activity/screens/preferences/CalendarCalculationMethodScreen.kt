@@ -34,7 +34,7 @@ fun NavController.navigateToCalendarCalculationMethod() {
 }
 
 @Composable
-internal fun CalendarCalculationMethodScreen() {
+fun CalendarCalculationMethodScreen() {
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 
 	val savedMethod = prefsManager.calendarCalculationMethod.value

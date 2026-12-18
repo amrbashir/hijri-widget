@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ScreenLayout(
+fun ScreenLayout(
 	modifier: Modifier = Modifier,
 	verticalArrangement: Arrangement.Vertical = Arrangement.Top,
 	content: @Composable ColumnScope.() -> Unit,

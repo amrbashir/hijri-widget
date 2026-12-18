@@ -101,10 +101,10 @@ fun NavDestination.hasRouteInHierarchy(route: String): Boolean =
 		it.route == route
 	}
 
-internal fun Char.isAsciiLetter(): Boolean = this in 'a'..'z' || this in 'A'..'Z'
+fun Char.isAsciiLetter(): Boolean = this in 'a'..'z' || this in 'A'..'Z'
 
 /** Runs work on the main thread, cancelling this instance's previous task. */
-internal class SingleTaskRunner {
+class SingleTaskRunner {
 	private var job: Job? = null
 
 	@get:MainThread
@@ -132,7 +132,7 @@ internal class SingleTaskRunner {
 }
 
 @Composable
-internal fun <T> rememberRecheckedOnResume(check: () -> T): T {
+fun <T> rememberRecheckedOnResume(check: () -> T): T {
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
 	return remember(lifecycleState) { check() }
 }

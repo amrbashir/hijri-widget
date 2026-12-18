@@ -47,7 +47,7 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.underline
 
 @Composable
-internal fun DateEditorRow(
+fun DateEditorRow(
 	row: DateFormatRow,
 	rowIndex: Int,
 	dragState: DragAndDropState<DateFormatComponent>,

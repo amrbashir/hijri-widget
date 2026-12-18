@@ -76,7 +76,7 @@ fun NavController.navigateToLocation() {
 }
 
 @Composable
-internal fun LocationScreen() {
+fun LocationScreen() {
 	val appBarTitle = LocalAppBarTitle.current
 	val title = stringResource(R.string.location_title)
 	DisposableEffect(appBarTitle, title) {

@@ -26,9 +26,9 @@ data class DateFormatSegment(
 	val format: String,
 )
 
-internal val LANGUAGE_TAG = Regex("[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*")
+val LANGUAGE_TAG = Regex("[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*")
 
-internal enum class DatePatternStructureError {
+enum class DatePatternStructureError {
 	UnclosedQuote,
 	InvalidGroupBoundary,
 	;
@@ -42,7 +42,7 @@ internal enum class DatePatternStructureError {
 			}
 }
 
-internal fun validateDatePatternStructure(input: String): DatePatternStructureError? {
+fun validateDatePatternStructure(input: String): DatePatternStructureError? {
 	var quoted = false
 	var inGroup = false
 	var index = 0

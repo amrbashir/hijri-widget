@@ -46,7 +46,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 @Composable
-internal fun SwatchRow(
+fun SwatchRow(
 	modes: List<ColorMode>,
 	selectedMode: ColorMode,
 	previewColor: @Composable (ColorMode) -> Color,

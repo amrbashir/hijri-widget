@@ -65,7 +65,7 @@ fun NavController.navigateToDateFormat() {
 }
 
 @Composable
-internal fun DateFormatScreen() {
+fun DateFormatScreen() {
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 
 	val savedFormat = prefsManager.dateFormat.value

@@ -37,7 +37,7 @@ import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 
 @Composable
-internal fun DateComponentOptions(
+fun DateComponentOptions(
 	component: DateFormatComponent,
 	onChange: (DateFormatComponent) -> Unit,
 	onDelete: () -> Unit,

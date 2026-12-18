@@ -15,13 +15,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import me.amrbashir.hijriwidget.preference_activity.LocalMainNavigationActionSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 
-internal data class MainNavigationAction(
+data class MainNavigationAction(
 	val icon: ImageVector,
 	@param:StringRes val label: Int,
 	val onClick: () -> Unit,
 )
 
-internal class MainNavigationActionSlot {
+class MainNavigationActionSlot {
 	private var currentRegistration by mutableStateOf<Registration?>(null)
 
 	operator fun get(entry: NavBackStackEntry?): MainNavigationAction? =
@@ -49,7 +49,7 @@ internal class MainNavigationActionSlot {
 }
 
 @Composable
-internal fun provideMainNavigationAction(
+fun provideMainNavigationAction(
 	icon: ImageVector,
 	@StringRes label: Int,
 	onClick: () -> Unit,

@@ -6,7 +6,7 @@ import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
 import java.io.File
 
-internal data class SystemFontFamily(
+data class SystemFontFamily(
 	val name: String,
 	val weights: List<Int>,
 	val variable: Boolean = false,
@@ -40,9 +40,9 @@ private val CONFIG_PATHS =
 
 private val systemFonts: Map<String, SystemFontFamily> by lazy { readSystemFonts() }
 
-internal fun systemFontFamilies(): List<String> = systemFonts.keys.sorted()
+fun systemFontFamilies(): List<String> = systemFonts.keys.sorted()
 
-internal fun systemFontFamily(name: String): SystemFontFamily =
+fun systemFontFamily(name: String): SystemFontFamily =
 	systemFonts[name.ifEmpty { "sans-serif" }] ?: systemFonts.getValue("sans-serif")
 
 private fun readSystemFonts(): Map<String, SystemFontFamily> {

@@ -63,13 +63,13 @@ import me.amrbashir.hijriwidget.preference_activity.LocalShowMainNavigation
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.SETTINGS_DESTINATION
 
-internal data class MainDestination(
+data class MainDestination(
 	val route: String,
 	@param:StringRes val label: Int,
 	val icon: ImageVector,
 )
 
-internal val MAIN_DESTINATIONS =
+val MAIN_DESTINATIONS =
 	listOf(
 		MainDestination(HOME_DESTINATION, R.string.navigation_home, Icons.Outlined.Home),
 		MainDestination(SETTINGS_DESTINATION, R.string.settings_title, Icons.Outlined.Settings),
@@ -80,7 +80,7 @@ internal val MAIN_DESTINATIONS =
  * Pashapuma Design: https://github.com/pashapuma
  */
 @Composable
-internal fun MainNavigationBar(modifier: Modifier = Modifier) {
+fun MainNavigationBar(modifier: Modifier = Modifier) {
 	val navController = LocalNavController.current
 	val entry by navController.currentBackStackEntryAsState()
 	val currentRoute = entry?.destination?.route
@@ -248,12 +248,12 @@ private fun ActionButton() {
 	}
 }
 
-internal fun Modifier.mainNavigationBarPadding(): Modifier =
+fun Modifier.mainNavigationBarPadding(): Modifier =
 	composed {
 		if (LocalShowMainNavigation.current) padding(bottom = 112.dp) else this
 	}
 
-internal fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
+fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 	composed {
 		if (!enabled) return@composed this
 

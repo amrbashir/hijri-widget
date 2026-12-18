@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 
 private val SHARED_LOGS_MAX_AGE_MS = TimeUnit.DAYS.toMillis(1)
 
-internal object Logs {
+object Logs {
 	enum class Status { Loading, Ready, Failed }
 
 	data class State(

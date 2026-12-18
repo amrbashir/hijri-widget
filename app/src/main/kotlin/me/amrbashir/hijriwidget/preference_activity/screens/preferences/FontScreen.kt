@@ -43,7 +43,7 @@ fun NavController.navigateToFont() {
 }
 
 @Composable
-internal fun FontScreen() {
+fun FontScreen() {
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 	val searchField = rememberTextFieldState()
 

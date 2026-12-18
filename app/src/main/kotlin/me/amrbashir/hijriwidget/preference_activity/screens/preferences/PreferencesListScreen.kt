@@ -66,7 +66,7 @@ fun NavController.navigateToPreferences() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PreferenceListScreen() {
+fun PreferenceListScreen() {
 	LocalAppBarTitle.current.value = stringResource(R.string.app_name)
 
 	val widget = LocalSelectedWidget.current

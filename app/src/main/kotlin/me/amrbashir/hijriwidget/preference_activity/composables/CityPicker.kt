@@ -48,7 +48,7 @@ private enum class CitySearchStatus { Loading, Ready, Failed }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CityPicker(
+fun CityPicker(
 	onDismiss: () -> Unit,
 	onSelect: (OfflineCity) -> Unit,
 ) {

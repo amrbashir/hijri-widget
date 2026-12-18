@@ -348,7 +348,7 @@ class Preference<T, K>(
 	private val _value = mutableStateOf(default)
 	private val savedValue = mutableStateOf(default)
 
-	internal val hasUnsavedChanges: Boolean
+	val hasUnsavedChanges: Boolean
 		get() = value != savedValue.value
 
 	var value: T
@@ -362,7 +362,7 @@ class Preference<T, K>(
 		value = savedValue.value
 	}
 
-	internal fun updateSavedValue(prefs: Preferences) {
+	fun updateSavedValue(prefs: Preferences) {
 		savedValue.value =
 			prefs[key]?.let { runCatching { parser(it) }.onFailure(logException).getOrNull() }
 				?: default
@@ -396,7 +396,7 @@ enum class VerticalAlignment(
 	Bottom(Gravity.BOTTOM, 1F),
 }
 
-internal fun SpannableString.applyHorizontalAlignment(
+fun SpannableString.applyHorizontalAlignment(
 	horizontalAlignment: HorizontalAlignment,
 	isDeviceRTL: Boolean,
 ) {
@@ -435,7 +435,7 @@ internal fun SpannableString.applyHorizontalAlignment(
 	}
 }
 
-internal fun SpannableString.applyFontWeight(
+fun SpannableString.applyFontWeight(
 	context: Context,
 	familyName: String,
 	weight: Int,

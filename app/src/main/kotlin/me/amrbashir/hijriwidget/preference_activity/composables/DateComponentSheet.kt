@@ -50,7 +50,7 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DateComponentSheet(
+fun DateComponentSheet(
 	onDismiss: () -> Unit,
 	onInsert: (DateFormatComponent) -> Unit,
 ) {

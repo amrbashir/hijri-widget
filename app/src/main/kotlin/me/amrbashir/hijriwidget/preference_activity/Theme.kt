@@ -480,7 +480,7 @@ val unspecified_scheme =
 	)
 
 @Composable
-internal fun ExpressiveAppTheme(content: @Composable () -> Unit) {
+fun ExpressiveAppTheme(content: @Composable () -> Unit) {
 	MaterialExpressiveTheme(
 		colorScheme = deviceColorScheme(isSystemInDarkTheme()),
 		content = content,

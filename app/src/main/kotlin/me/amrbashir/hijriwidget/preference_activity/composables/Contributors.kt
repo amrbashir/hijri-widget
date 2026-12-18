@@ -28,7 +28,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 private const val CONTRIBUTOR_ROW_COUNT = 2
 
 @Composable
-internal fun Contributors() {
+fun Contributors() {
 	val context = LocalContext.current
 	val author = CONTRIBUTORS.first { it.username == "amrbashir" }
 	val contributors = CONTRIBUTORS.filterNot { it.username == author.username }

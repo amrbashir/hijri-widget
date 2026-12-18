@@ -72,7 +72,7 @@ private val QUICK_LINKS =
 private const val APP_INFO_ROW_COUNT = 3
 
 @Composable
-internal fun AppInfo() {
+fun AppInfo() {
 	val navController = LocalNavController.current
 	SegmentedListGroup(label = stringResource(R.string.about_screen_title)) {
 		SegmentedRow(

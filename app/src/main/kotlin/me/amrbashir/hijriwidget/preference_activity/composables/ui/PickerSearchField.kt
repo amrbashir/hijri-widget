@@ -21,7 +21,7 @@ import me.amrbashir.hijriwidget.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PickerSearchField(
+fun PickerSearchField(
 	state: TextFieldState,
 	placeholder: String,
 ) {

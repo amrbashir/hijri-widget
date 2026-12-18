@@ -111,4 +111,4 @@ val LocalShowWidgetPreview = compositionLocalOf { true }
 
 val LocalShowMainNavigation = compositionLocalOf { true }
 
-internal val LocalMainNavigationActionSlot = compositionLocalOf<MainNavigationActionSlot?> { null }
+val LocalMainNavigationActionSlot = compositionLocalOf<MainNavigationActionSlot?> { null }

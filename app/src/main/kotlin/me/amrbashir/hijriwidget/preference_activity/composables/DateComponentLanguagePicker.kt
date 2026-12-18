@@ -31,7 +31,7 @@ import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.BorderlessSegmentedButton
 
 @Composable
-internal fun DateComponentLanguagePicker(
+fun DateComponentLanguagePicker(
 	languageTag: String?,
 	onChange: (String?) -> Unit,
 ) {

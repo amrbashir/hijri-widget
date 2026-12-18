@@ -44,7 +44,7 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSharedTransitionScope
 import me.amrbashir.hijriwidget.widget.LockScreen
 import me.amrbashir.hijriwidget.widgetCornerRadius
 
-internal val WIDGET_PREVIEW_HEIGHT = 150.dp
+val WIDGET_PREVIEW_HEIGHT = 150.dp
 
 @Composable
 fun WidgetPreview(

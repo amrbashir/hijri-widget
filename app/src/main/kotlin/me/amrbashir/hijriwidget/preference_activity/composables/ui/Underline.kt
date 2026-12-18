@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-internal fun Modifier.underline(
+fun Modifier.underline(
 	color: Color,
 	dashed: Boolean = false,
 	thickness: Dp = 2.dp,

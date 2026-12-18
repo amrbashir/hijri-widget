@@ -45,7 +45,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedList
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
 @Composable
-internal fun Changelog() {
+fun Changelog() {
 	val entries = CHANGELOG.filter { it.content.isNotBlank() }.take(3)
 
 	SegmentedListGroup(

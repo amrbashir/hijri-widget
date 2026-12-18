@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ScrollableScreenColumn(
+fun ScrollableScreenColumn(
 	modifier: Modifier = Modifier,
 	verticalArrangement: Arrangement.Vertical = Arrangement.Top,
 	contentPadding: PaddingValues = PaddingValues(0.dp),
