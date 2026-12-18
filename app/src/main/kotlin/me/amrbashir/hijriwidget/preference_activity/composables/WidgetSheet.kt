@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalShowWidgetPreview
+import me.amrbashir.hijriwidget.preference_activity.LocalInWidgetSheet
 import me.amrbashir.hijriwidget.preference_activity.darkLightContainerColor
 
 private val PREVIEW_MARGIN = 16.dp
@@ -130,7 +130,7 @@ fun WidgetSheet(
 							.height(contentHeight)
 							.consumeWindowInsets(WindowInsets.statusBars),
 				) {
-					CompositionLocalProvider(LocalShowWidgetPreview provides false, content = content)
+					CompositionLocalProvider(LocalInWidgetSheet provides true, content = content)
 				}
 			},
 		)

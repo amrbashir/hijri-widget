@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -145,11 +143,9 @@ fun PreferencesProvider(
 	}
 
 	val appBarTitle = remember { mutableStateOf("") }
-	val snackBarHostState = remember { SnackbarHostState() }
 
 	CompositionLocalProvider(
 		LocalNavController provides navController,
-		LocalSnackBarHostState provides snackBarHostState,
 		LocalAppBarTitle provides appBarTitle,
 		LocalOpenWidgetPrefs provides openWidgetPrefs,
 		LocalSelectedWidget provides widget,
@@ -162,14 +158,13 @@ fun PreferencesProvider(
 fun PreferencesScaffold(
 	startDestination: String,
 	modifier: Modifier = Modifier,
-	showMainNavigation: Boolean = true,
 	topBar: @Composable () -> Unit = {},
 ) {
+	val showMainNavigation = !LocalInWidgetSheet.current
 	val mainNavigationActionSlot =
 		if (showMainNavigation) remember { MainNavigationActionSlot() } else null
 	Scaffold(
 		containerColor = MaterialTheme.colorScheme.darkLightContainerColor,
-		snackbarHost = { SnackbarHost(hostState = LocalSnackBarHostState.current) },
 		topBar = {
 			if (showMainNavigation) {
 				topBar()
@@ -194,7 +189,6 @@ fun PreferencesScaffold(
 			CompositionLocalProvider(
 				LocalMainNavigationActionSlot provides mainNavigationActionSlot,
 				LocalSharedTransitionScope provides this,
-				LocalShowMainNavigation provides showMainNavigation,
 			) {
 				Box {
 					Navigation(

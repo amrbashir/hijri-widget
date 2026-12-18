@@ -60,7 +60,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
 							setResult(RESULT_OK, res)
 						},
 					) {
-						PreferencesScaffold(startDestination = PREFERENCES_DESTINATION, showMainNavigation = false)
+						PreferencesScaffold(startDestination = PREFERENCES_DESTINATION)
 					}
 				}
 			}

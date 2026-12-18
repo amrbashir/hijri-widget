@@ -57,9 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.navigation.compose.currentBackStackEntryAsState
 import me.amrbashir.hijriwidget.R
+import me.amrbashir.hijriwidget.preference_activity.LocalInWidgetSheet
 import me.amrbashir.hijriwidget.preference_activity.LocalMainNavigationActionSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
-import me.amrbashir.hijriwidget.preference_activity.LocalShowMainNavigation
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.settings.SETTINGS_DESTINATION
 
@@ -250,7 +250,7 @@ private fun ActionButton() {
 
 fun Modifier.mainNavigationBarPadding(): Modifier =
 	composed {
-		if (LocalShowMainNavigation.current) padding(bottom = 112.dp) else this
+		if (LocalInWidgetSheet.current) this else padding(bottom = 112.dp)
 	}
 
 fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =

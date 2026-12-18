@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
@@ -20,11 +19,6 @@ import me.amrbashir.hijriwidget.widget.LockScreen
 val LocalNavController =
 	compositionLocalOf<NavHostController> {
 		error("CompositionLocal LocalNavController not present")
-	}
-
-val LocalSnackBarHostState =
-	compositionLocalOf<SnackbarHostState> {
-		error("CompositionLocal LocalSnackBarHostState not present")
 	}
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,8 +101,6 @@ val LocalOpenWidgetPrefs =
 		error("CompositionLocal LocalOpenWidgetPrefs not present")
 	}
 
-val LocalShowWidgetPreview = compositionLocalOf { true }
-
-val LocalShowMainNavigation = compositionLocalOf { true }
+val LocalInWidgetSheet = compositionLocalOf { false }
 
 val LocalMainNavigationActionSlot = compositionLocalOf<MainNavigationActionSlot?> { null }

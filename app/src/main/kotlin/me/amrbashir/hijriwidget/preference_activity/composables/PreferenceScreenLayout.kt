@@ -7,22 +7,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import me.amrbashir.hijriwidget.R
+import me.amrbashir.hijriwidget.preference_activity.LocalInWidgetSheet
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
-import me.amrbashir.hijriwidget.preference_activity.LocalShowMainNavigation
-import me.amrbashir.hijriwidget.preference_activity.LocalShowWidgetPreview
 
 @Composable
 fun PreferenceScreenLayout(
 	modifier: Modifier = Modifier,
 	content: @Composable () -> Unit,
 ) {
-	if (LocalShowMainNavigation.current) SaveWidgetAction()
+	val inWidgetSheet = LocalInWidgetSheet.current
+	if (!inWidgetSheet) SaveWidgetAction()
 
 	ScreenLayout(
 		modifier = modifier,
 		verticalArrangement = Arrangement.spacedBy(16.dp),
 	) {
-		if (LocalShowWidgetPreview.current) {
+		if (!inWidgetSheet) {
 			SharedWidgetPreview()
 		}
 		content()
