@@ -22,7 +22,7 @@ import androidx.navigation.NavGraphBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -45,7 +45,7 @@ fun NavController.navigateToFont() {
 
 @Composable
 fun FontScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.font_family)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.font_family))
 
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 	val searchField = rememberTextFieldState()

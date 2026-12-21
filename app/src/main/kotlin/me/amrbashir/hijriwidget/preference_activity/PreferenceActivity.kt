@@ -39,7 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.android.HijriWidgetApp
-import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationActionSlot
+import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationAction
 import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationBar
 import me.amrbashir.hijriwidget.preference_activity.composables.TopAppBar
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBlur
@@ -142,11 +142,11 @@ fun PreferencesProvider(
 		return
 	}
 
-	val appBarTitle = remember { mutableStateOf("") }
+	val appBarTitleSlot = remember { ScreenSlot<String>() }
 
 	CompositionLocalProvider(
 		LocalNavController provides navController,
-		LocalAppBarTitle provides appBarTitle,
+		LocalAppBarTitleSlot provides appBarTitleSlot,
 		LocalOpenWidgetPrefs provides openWidgetPrefs,
 		LocalSelectedWidget provides widget,
 		content = content,
@@ -162,7 +162,7 @@ fun PreferencesScaffold(
 ) {
 	val showMainNavigation = !LocalInWidgetSheet.current
 	val mainNavigationActionSlot =
-		if (showMainNavigation) remember { MainNavigationActionSlot() } else null
+		if (showMainNavigation) remember { ScreenSlot<MainNavigationAction>() } else null
 	Scaffold(
 		containerColor = MaterialTheme.colorScheme.darkLightContainerColor,
 		topBar = {

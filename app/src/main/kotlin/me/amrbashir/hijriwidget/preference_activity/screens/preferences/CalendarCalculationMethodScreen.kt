@@ -14,7 +14,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import me.amrbashir.hijriwidget.HijriDateCalculationMethod
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -36,8 +36,9 @@ fun NavController.navigateToCalendarCalculationMethod() {
 
 @Composable
 fun CalendarCalculationMethodScreen() {
-	LocalAppBarTitle.current.value =
-		stringResource(R.string.preferences_calendar_calculation_method_title)
+	LocalAppBarTitleSlot.current.provide(
+		stringResource(R.string.preferences_calendar_calculation_method_title),
+	)
 
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 

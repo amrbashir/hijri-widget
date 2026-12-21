@@ -47,7 +47,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation.NavGraphBuilder
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalOpenWidgetPrefs
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.WidgetInstance
@@ -83,7 +83,7 @@ private fun rememberWidgetsReloadedOnStart(): List<WidgetInstance>? {
 
 @Composable
 private fun HomeScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.app_name)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.app_name))
 
 	val context = LocalContext.current
 	val appWidgetManager = remember { AppWidgetManager.getInstance(context) }

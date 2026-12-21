@@ -35,7 +35,7 @@ import com.mikepenz.aboutlibraries.entity.Library
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
@@ -82,7 +82,8 @@ private fun rememberLibraries(): Libs? {
 
 @Composable
 private fun LicensesScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.licenses_title)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.licenses_title))
+
 	val libraries = rememberLibraries()
 	val navController = LocalNavController.current
 	ScreenLayout {
@@ -225,7 +226,8 @@ private fun LicenseDetailsScreen(componentId: String) {
 
 @Composable
 private fun LibraryLicenseScreen(library: Library) {
-	LocalAppBarTitle.current.value = library.name
+	LocalAppBarTitleSlot.current.provide(library.name)
+
 	val sourceLabel = stringResource(R.string.licenses_source)
 	ScreenLayout {
 		LazyColumn(
@@ -272,7 +274,8 @@ private fun DatasetLicenseScreen(
 	@RawRes licenseResource: Int,
 	@RawRes attributionResource: Int,
 ) {
-	LocalAppBarTitle.current.value = title
+	LocalAppBarTitleSlot.current.provide(title)
+
 	val license = rememberRawText(licenseResource)
 	val attribution = rememberRawText(attributionResource)
 	ScreenLayout {
@@ -321,7 +324,8 @@ private fun RawLicenseScreen(
 	title: String,
 	@RawRes resource: Int,
 ) {
-	LocalAppBarTitle.current.value = title
+	LocalAppBarTitleSlot.current.provide(title)
+
 	val text = rememberRawText(resource)
 	ScreenLayout {
 		if (text == null) {

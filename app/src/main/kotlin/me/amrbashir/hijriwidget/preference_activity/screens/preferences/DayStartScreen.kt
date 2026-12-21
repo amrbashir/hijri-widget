@@ -57,7 +57,7 @@ import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.SavedLocation
 import me.amrbashir.hijriwidget.dayStart
 import me.amrbashir.hijriwidget.formatTime
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
@@ -85,7 +85,7 @@ fun DayStart.todaysSunEventTime(): String? =
 
 @Composable
 fun DayStartScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.day_start_title)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.day_start_title))
 
 	val navController = LocalNavController.current
 	val prefsManager = LocalSelectedWidget.current.prefsManager

@@ -4,15 +4,13 @@ import android.content.Context
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.navigation.NavHostController
 import me.amrbashir.hijriwidget.PreferencesManager
-import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationActionSlot
+import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationAction
 import me.amrbashir.hijriwidget.widget.HijriWidget
 import me.amrbashir.hijriwidget.widget.LockScreen
 
@@ -21,10 +19,9 @@ val LocalNavController =
 		error("CompositionLocal LocalNavController not present")
 	}
 
-@OptIn(ExperimentalMaterial3Api::class)
-val LocalAppBarTitle =
-	compositionLocalOf<MutableState<String>> {
-		error("CompositionLocal LocalAppBarTitle not present")
+val LocalAppBarTitleSlot =
+	compositionLocalOf<ScreenSlot<String>> {
+		error("CompositionLocal LocalAppBarTitleSlot not present")
 	}
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -103,4 +100,4 @@ val LocalOpenWidgetPrefs =
 
 val LocalInWidgetSheet = compositionLocalOf { false }
 
-val LocalMainNavigationActionSlot = compositionLocalOf<MainNavigationActionSlot?> { null }
+val LocalMainNavigationActionSlot = compositionLocalOf<ScreenSlot<MainNavigationAction>?> { null }

@@ -31,7 +31,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +54,7 @@ import me.amrbashir.hijriwidget.getCurrentLocation
 import me.amrbashir.hijriwidget.hasCoarseLocationPermission
 import me.amrbashir.hijriwidget.isLocationEnabled
 import me.amrbashir.hijriwidget.logException
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.CityPicker
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -78,13 +77,7 @@ fun NavController.navigateToLocation() {
 
 @Composable
 fun LocationScreen() {
-	val appBarTitle = LocalAppBarTitle.current
-	val title = stringResource(R.string.location_title)
-	DisposableEffect(appBarTitle, title) {
-		val previousTitle = appBarTitle.value
-		appBarTitle.value = title
-		onDispose { appBarTitle.value = previousTitle }
-	}
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.location_title))
 
 	val context = LocalContext.current
 	val state = rememberLocationSettingsState()

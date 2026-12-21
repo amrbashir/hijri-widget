@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -55,7 +55,7 @@ private fun CustomColorScreen(
 	color: Int,
 	onColorChanged: (Color) -> Unit,
 ) {
-	LocalAppBarTitle.current.value = label
+	LocalAppBarTitleSlot.current.provide(label)
 
 	PreferenceScreenLayout {
 		ScrollableScreenColumn(

@@ -51,7 +51,7 @@ import me.amrbashir.hijriwidget.HorizontalAlignment
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.VerticalAlignment
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -71,7 +71,8 @@ fun NavController.navigateToLayout() {
 
 @Composable
 private fun LayoutScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.preferences_layout_title)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.preferences_layout_title))
+
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 
 	PreferenceScreenLayout {

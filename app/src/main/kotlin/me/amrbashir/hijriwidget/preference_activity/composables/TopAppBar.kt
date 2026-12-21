@@ -13,11 +13,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.amrbashir.hijriwidget.android.AlarmReceiver
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
+import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.darkLightContainerColor
 import me.amrbashir.hijriwidget.widget.HijriWidget
@@ -26,9 +28,11 @@ import me.amrbashir.hijriwidget.widget.HijriWidget
 @Composable
 fun TopAppBar(scrollBehavior: TopAppBarScrollBehavior) {
 	val containerColor = MaterialTheme.colorScheme.darkLightContainerColor
+	val entry by LocalNavController.current.currentBackStackEntryAsState()
+	val title = LocalAppBarTitleSlot.current[entry].orEmpty()
 
 	LargeFlexibleTopAppBar(
-		title = { Text(LocalAppBarTitle.current.value) },
+		title = { Text(title) },
 		colors =
 			TopAppBarDefaults.topAppBarColors(
 				containerColor = containerColor,

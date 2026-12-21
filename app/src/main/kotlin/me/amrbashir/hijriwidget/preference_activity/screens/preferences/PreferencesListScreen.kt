@@ -40,7 +40,7 @@ import me.amrbashir.hijriwidget.DayStartMode
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.dayStart
 import me.amrbashir.hijriwidget.formatTime
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
@@ -69,7 +69,7 @@ fun NavController.navigateToPreferences() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreferenceListScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.app_name)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.app_name))
 
 	val widget = LocalSelectedWidget.current
 	val prefsManager = widget.prefsManager

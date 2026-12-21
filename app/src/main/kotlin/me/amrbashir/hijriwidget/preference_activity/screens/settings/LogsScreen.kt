@@ -63,7 +63,7 @@ import androidx.navigation.compose.composable
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.Logs
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
 
@@ -76,7 +76,7 @@ fun NavGraphBuilder.logsDestination() {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LogsScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.logs)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.logs))
 
 	val context = LocalContext.current
 	val scope = rememberCoroutineScope()

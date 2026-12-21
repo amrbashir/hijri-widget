@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.composables.AppInfo
 import me.amrbashir.hijriwidget.preference_activity.composables.Changelog
@@ -30,7 +30,8 @@ fun NavGraphBuilder.settingsDestination() {
 
 @Composable
 private fun SettingsScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.settings_title)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.settings_title))
+
 	val navController = LocalNavController.current
 	ScreenLayout {
 		ScrollableScreenColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {

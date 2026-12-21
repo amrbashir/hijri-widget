@@ -44,7 +44,7 @@ import androidx.navigation.NavGraphBuilder
 import me.amrbashir.hijriwidget.DATE_FORMAT_PRESETES
 import me.amrbashir.hijriwidget.HijriDate
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -67,7 +67,7 @@ fun NavController.navigateToDateFormat() {
 
 @Composable
 fun DateFormatScreen() {
-	LocalAppBarTitle.current.value = stringResource(R.string.preferences_date_format_title)
+	LocalAppBarTitleSlot.current.provide(stringResource(R.string.preferences_date_format_title))
 
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 
