@@ -2,6 +2,10 @@ package me.amrbashir.hijriwidget.preference_activity.screens
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +19,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -48,6 +55,7 @@ import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.SharedWidgetPreview
+import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
 import me.amrbashir.hijriwidget.preference_activity.composables.provideMainNavigationAction
 import me.amrbashir.hijriwidget.widget.HijriWidgetReceiver
 
@@ -99,14 +107,22 @@ private fun HomeScreen() {
 		)
 	}
 
-	// Fills the screen even while loading, as navigation transitions slide relative to its size
-	Box(Modifier.fillMaxSize()) {
-		val widgets = loadedWidgets ?: return@Box
-
-		if (widgets.isEmpty()) {
-			EmptyHomeScreen(canAddWidget, addWidget)
-		} else {
-			WidgetsHomeScreen(widgets)
+	// Fades between loading, empty and widgets. The key is null while loading, then whether
+	// the list is empty, so a reloaded widget list updates in place instead of fading again
+	val motionScheme = MaterialTheme.motionScheme
+	AnimatedContent(
+		targetState = loadedWidgets,
+		contentKey = { widgets -> widgets?.isEmpty() },
+		modifier = Modifier.fillMaxSize(),
+		transitionSpec = {
+			fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+				fadeOut(motionScheme.fastEffectsSpec())
+		},
+	) { widgets ->
+		when {
+			widgets == null -> LoadingHomeScreen()
+			widgets.isEmpty() -> EmptyHomeScreen(canAddWidget, addWidget)
+			else -> WidgetsHomeScreen(widgets)
 		}
 	}
 }
@@ -136,6 +152,15 @@ private fun WidgetsHomeScreen(widgets: List<WidgetInstance>) {
 	}
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LoadingHomeScreen() {
+	Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+		ContainedLoadingIndicator()
+	}
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyHomeScreen(
 	canAddWidget: Boolean,
@@ -147,30 +172,38 @@ private fun EmptyHomeScreen(
 		Box(Modifier.fillMaxSize()) {
 			Column(
 				horizontalAlignment = Alignment.CenterHorizontally,
-				modifier = Modifier.align(Alignment.Center),
+				modifier = Modifier.align(Alignment.Center).mainNavigationBarPadding(),
 			) {
-				Icon(
-					Icons.Outlined.Widgets,
-					contentDescription = null,
-					tint = MaterialTheme.colorScheme.onTertiaryContainer,
+				Box(
+					contentAlignment = Alignment.Center,
 					modifier =
 						Modifier
-							.size(80.dp)
-							.clip(MaterialTheme.shapes.extraLarge)
-							.background(MaterialTheme.colorScheme.tertiaryContainer)
-							.padding(20.dp),
-				)
-				Spacer(Modifier.height(16.dp))
+							.size(160.dp)
+							.background(
+								MaterialTheme.colorScheme.tertiaryContainer,
+								MaterialShapes.Cookie9Sided.toShape(),
+							),
+				) {
+					Icon(
+						Icons.Outlined.Widgets,
+						contentDescription = null,
+						tint = MaterialTheme.colorScheme.onTertiaryContainer,
+						modifier = Modifier.size(56.dp),
+					)
+				}
+
+				Spacer(Modifier.height(24.dp))
+
 				Text(
 					stringResource(R.string.home_screen_no_widgets_title),
 					style = MaterialTheme.typography.headlineSmallEmphasized,
 					textAlign = TextAlign.Center,
 				)
 
-				Spacer(Modifier.height(8.dp))
+				Spacer(Modifier.height(16.dp))
 
 				if (canAddWidget) {
-					SmallExtendedFloatingActionButton(
+					MediumExtendedFloatingActionButton(
 						icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
 						text = { Text(stringResource(R.string.home_screen_add_widget)) },
 						onClick = addWidget,

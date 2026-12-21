@@ -60,6 +60,7 @@ import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.CityPicker
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.AnimatedText
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.rememberRecheckedOnResume
@@ -150,11 +151,11 @@ private fun ActiveLocation(
 		) {
 			Icon(Icons.Outlined.LocationOn, contentDescription = null)
 			Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-				Text(
+				AnimatedText(
 					text = location?.displayName() ?: stringResource(R.string.location_no_place),
 					style = MaterialTheme.typography.titleLargeEmphasized,
 				)
-				Text(
+				AnimatedText(
 					text =
 						stringResource(
 							when {

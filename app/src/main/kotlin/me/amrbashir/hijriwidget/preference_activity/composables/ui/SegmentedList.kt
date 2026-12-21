@@ -11,13 +11,14 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -153,6 +154,7 @@ fun SegmentedRow(
 ) {
 	val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
 	val rowModifier = modifier.fillMaxWidth()
+	val haptics = LocalHapticFeedback.current
 
 	when {
 		onClick == null ->
@@ -170,7 +172,10 @@ fun SegmentedRow(
 		selected != null ->
 			SegmentedListItem(
 				selected = selected,
-				onClick = onClick,
+				onClick = {
+					if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+					onClick()
+				},
 				shapes = shapes,
 				modifier = rowModifier,
 				enabled = enabled,
@@ -212,12 +217,22 @@ fun SegmentedRow(
 			role = Role.Switch
 			toggleableState = ToggleableState(checked)
 		}
-	val switchContent: @Composable () -> Unit = { Switch(checked = checked, onCheckedChange = null) }
+	val haptics = LocalHapticFeedback.current
+	val toggle = {
+		val feedback = if (!checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff
+		haptics.performHapticFeedback(feedback)
+
+		onClick()
+	}
+
+	val switchContent: @Composable () -> Unit = {
+		CheckSwitch(checked = checked, onCheckedChange = null)
+	}
 
 	if (highlightChecked) {
 		SegmentedListItem(
 			checked = checked,
-			onCheckedChange = { onClick() },
+			onCheckedChange = { toggle() },
 			shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
 			modifier = switchSemantics.fillMaxWidth(),
 			leadingContent = icon?.let { { Icon(it, contentDescription = null) } },
@@ -232,7 +247,7 @@ fun SegmentedRow(
 			index = index,
 			count = count,
 			modifier = switchSemantics,
-			onClick = onClick,
+			onClick = toggle,
 			icon = icon,
 			trailingContent = switchContent,
 			supportingContent = supportingContent,

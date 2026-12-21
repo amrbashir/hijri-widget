@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -42,6 +44,7 @@ fun rememberSaveAction(onSave: suspend () -> Unit): () -> Unit {
 	val context = LocalContext.current
 	val widget = LocalSelectedWidget.current
 	val coroutineScope = rememberCoroutineScope()
+	val haptics = LocalHapticFeedback.current
 
 	return {
 		coroutineScope.launch {
@@ -51,6 +54,7 @@ fun rememberSaveAction(onSave: suspend () -> Unit): () -> Unit {
 				HijriWidget().update(context, widget.id)
 				AlarmReceiver.scheduleNextUpdate(context)
 			}
+			haptics.performHapticFeedback(HapticFeedbackType.Confirm)
 			onSave()
 		}
 	}

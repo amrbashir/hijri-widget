@@ -3,8 +3,6 @@ package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -14,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import me.amrbashir.hijriwidget.R
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -56,16 +55,13 @@ private fun CustomColorScreen(
 	color: Int,
 	onColorChanged: (Color) -> Unit,
 ) {
+	LocalAppBarTitle.current.value = label
+
 	PreferenceScreenLayout {
 		ScrollableScreenColumn(
 			modifier = Modifier.fillMaxSize().imePadding(),
 			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
-			Text(
-				label,
-				style = MaterialTheme.typography.labelLarge,
-				color = MaterialTheme.colorScheme.primary,
-			)
 			ColorPicker(
 				initialColor = color,
 				onColorChanged = onColorChanged,

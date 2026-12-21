@@ -1,12 +1,12 @@
 package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -14,19 +14,34 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerDisplayMode
+import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
@@ -34,7 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.dialog
+import kotlinx.coroutines.flow.drop
 import me.amrbashir.hijriwidget.DayStart
 import me.amrbashir.hijriwidget.DayStartMode
 import me.amrbashir.hijriwidget.PreferencesManager
@@ -42,29 +57,25 @@ import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.SavedLocation
 import me.amrbashir.hijriwidget.dayStart
 import me.amrbashir.hijriwidget.formatTime
+import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitle
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.AnimatedText
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import java.time.ZonedDateTime
 
 const val DAY_START_DESTINATION = "/preferences/day-start"
-private const val CUSTOM_DAY_START_DESTINATION = "/preferences/day-start/custom"
 
 fun NavGraphBuilder.dayStartDestination() {
 	animatedContentComposable(route = DAY_START_DESTINATION) { DayStartScreen() }
-	dialog(route = CUSTOM_DAY_START_DESTINATION) { CustomTimeDialog() }
 }
 
 fun NavController.navigateToDayStart() {
 	navigate(route = DAY_START_DESTINATION)
-}
-
-private fun NavController.navigateToCustomDayStart() {
-	navigate(route = CUSTOM_DAY_START_DESTINATION)
 }
 
 fun DayStart.todaysSunEventTime(): String? =
@@ -74,10 +85,17 @@ fun DayStart.todaysSunEventTime(): String? =
 
 @Composable
 fun DayStartScreen() {
+	LocalAppBarTitle.current.value = stringResource(R.string.day_start_title)
+
 	val navController = LocalNavController.current
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 	val dayStart = prefsManager.dayStart()
 	val location = SavedLocation.current
+	var pickingTime by rememberSaveable { mutableStateOf(false) }
+
+	if (pickingTime) {
+		CustomTimeDialog(onDismiss = { pickingTime = false })
+	}
 
 	PreferenceScreenLayout {
 		ScrollableScreenColumn(
@@ -93,7 +111,7 @@ fun DayStartScreen() {
 				prefsManager = prefsManager,
 				dayStart = dayStart,
 				location = location,
-				onFixedClick = { navController.navigateToCustomDayStart() },
+				onFixedClick = { pickingTime = true },
 			)
 		}
 	}
@@ -259,7 +277,7 @@ private fun DayStartModeRow(
 				Icon(Icons.Outlined.Lock, contentDescription = null)
 			}
 		},
-		supportingContent = { Text(description) },
+		supportingContent = { AnimatedText(description) },
 	) {
 		Text(label)
 	}
@@ -267,48 +285,67 @@ private fun DayStartModeRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CustomTimeDialog() {
-	val navController = LocalNavController.current
+private fun CustomTimeDialog(onDismiss: () -> Unit) {
+	val context = LocalContext.current
 	val prefsManager = LocalSelectedWidget.current.prefsManager
+	val haptics = LocalHapticFeedback.current
+	var typingTime by rememberSaveable { mutableStateOf(false) }
+	val displayMode = if (typingTime) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker
 
 	val timePickerState =
 		rememberTimePickerState(
 			initialHour = prefsManager.dayStartFixedMinutes.value / 60,
 			initialMinute = prefsManager.dayStartFixedMinutes.value % 60,
-			is24Hour = false,
+			is24Hour = DateFormat.is24HourFormat(context),
 		)
 
-	Card {
-		Column(
-			modifier =
-				Modifier
-					.fillMaxWidth()
-					.padding(16.dp),
-		) {
-			TimePicker(state = timePickerState)
+	// Android recommends a soft tick for each hour and minute the clock hand passes
+	LaunchedEffect(timePickerState) {
+		snapshotFlow { timePickerState.hour to timePickerState.minute }
+			.drop(1)
+			.collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
+	}
 
-			Text(
-				AnnotatedString.fromHtml(stringResource(R.string.day_start_description)),
-				style = MaterialTheme.typography.bodySmall,
-				color = MaterialTheme.colorScheme.onSurfaceVariant,
-			)
-
-			Row(
-				modifier = Modifier.fillMaxWidth(),
-				horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-			) {
-				TextButton(onClick = { navController.navigateUp() }) {
-					Text(stringResource(R.string.cancel))
-				}
-
-				Button(onClick = {
-					prefsManager.dayStartFixedMinutes.value = timePickerState.hour * 60 + timePickerState.minute
-					prefsManager.dayStartMode.value = DayStartMode.Fixed
-					navController.navigateUp()
-				}) {
-					Text(stringResource(R.string.confirm))
-				}
+	TimePickerDialog(
+		onDismissRequest = onDismiss,
+		title = {
+			Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+				TimePickerDialogDefaults.Title(displayMode = displayMode)
+				Text(
+					AnnotatedString.fromHtml(stringResource(R.string.day_start_description)),
+					style = MaterialTheme.typography.bodySmall,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
+				)
 			}
+		},
+		modeToggleButton = {
+			TimePickerDialogDefaults.DisplayModeToggle(
+				onDisplayModeChange = { typingTime = !typingTime },
+				displayMode = displayMode,
+			)
+		},
+		dismissButton = {
+			TextButton(onClick = onDismiss) {
+				Text(stringResource(R.string.cancel))
+			}
+		},
+		confirmButton = {
+			// A typed time that isn't valid leaves the state at the last valid time, so saving
+			// then would store a time the user doesn't see
+			Button(enabled = timePickerState.isInputValid, onClick = {
+				prefsManager.dayStartFixedMinutes.value = timePickerState.hour * 60 + timePickerState.minute
+				prefsManager.dayStartMode.value = DayStartMode.Fixed
+				haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+				onDismiss()
+			}) {
+				Text(stringResource(R.string.confirm))
+			}
+		},
+	) {
+		if (displayMode == TimePickerDisplayMode.Picker) {
+			TimePicker(state = timePickerState, colors = TimePickerDefaults.vibrantColors())
+		} else {
+			TimeInput(state = timePickerState, colors = TimeInputDefaults.vibrantColors())
 		}
 	}
 }

@@ -5,6 +5,9 @@ import android.util.SizeF
 import android.view.View
 import android.widget.TextView
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAbsoluteAlignment
 import androidx.compose.ui.Modifier
@@ -32,6 +36,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import me.amrbashir.hijriwidget.HijriDate
@@ -71,6 +76,46 @@ fun WidgetPreview(
 			Modifier
 		}
 
+	// Animate every change to the widget's look, so tweaking a preference visibly morphs the preview
+	val motionScheme = MaterialTheme.motionScheme
+	val spatialSpec = motionScheme.defaultSpatialSpec<Dp>()
+	val bgColor by animateColorAsState(
+		prefsManager.getBgColor(context, isLockScreen = isLockScreen).getColor(context),
+		motionScheme.defaultEffectsSpec(),
+	)
+	val textColor by animateColorAsState(
+		prefsManager.getTextColor(context, isLockScreen = isLockScreen),
+		motionScheme.defaultEffectsSpec(),
+	)
+	val horizontalBias by animateFloatAsState(
+		prefsManager.horizontalAlignment.value.bias,
+		motionScheme.defaultSpatialSpec(),
+	)
+	val verticalBias by animateFloatAsState(
+		prefsManager.verticalAlignment.value.bias,
+		motionScheme.defaultSpatialSpec(),
+	)
+	val paddingLeft by animateDpAsState(
+		prefsManager.paddingLeft.value.dp,
+		spatialSpec,
+	)
+	val paddingTop by animateDpAsState(
+		prefsManager.paddingTop.value.dp,
+		spatialSpec,
+	)
+	val paddingRight by animateDpAsState(
+		prefsManager.paddingRight.value.dp,
+		spatialSpec,
+	)
+	val paddingBottom by animateDpAsState(
+		prefsManager.paddingBottom.value.dp,
+		spatialSpec,
+	)
+	val fontSize by animateFloatAsState(
+		prefsManager.fontSize.value,
+		motionScheme.defaultSpatialSpec(),
+	)
+
 	Box(
 		contentAlignment = Alignment.Center,
 		modifier =
@@ -84,25 +129,20 @@ fun WidgetPreview(
 				.then(settingsModifier),
 	) {
 		Box(
-			contentAlignment =
-				BiasAbsoluteAlignment(
-					prefsManager.horizontalAlignment.value.bias,
-					prefsManager.verticalAlignment.value.bias,
-				),
+			contentAlignment = BiasAbsoluteAlignment(horizontalBias, verticalBias),
 			modifier =
 				Modifier
 					.height(size.height.dp)
 					.width(size.width.dp)
 					.widgetCornerRadius(context)
-					.background(prefsManager.getBgColor(context, isLockScreen = isLockScreen).getColor(context))
+					.drawBehind { drawRect(bgColor) }
 					.absolutePadding(
-						left = prefsManager.paddingLeft.value.dp,
-						top = prefsManager.paddingTop.value.dp,
-						right = prefsManager.paddingRight.value.dp,
-						bottom = prefsManager.paddingBottom.value.dp,
+						left = paddingLeft.coerceAtLeast(0.dp),
+						top = paddingTop.coerceAtLeast(0.dp),
+						right = paddingRight.coerceAtLeast(0.dp),
+						bottom = paddingBottom.coerceAtLeast(0.dp),
 					),
 		) {
-			val textColor = prefsManager.getTextColor(context, isLockScreen = isLockScreen).toArgb()
 			val isDeviceRTL = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
 			AndroidView(
@@ -117,9 +157,9 @@ fun WidgetPreview(
 								isDeviceRTL,
 							)
 						}
-					view.textSize = prefsManager.fontSize.value
+					view.textSize = fontSize.coerceAtLeast(1F)
 					view.gravity = prefsManager.horizontalAlignment.value.gravity
-					view.setTextColor(textColor)
+					view.setTextColor(textColor.toArgb())
 					if (prefsManager.textShadow.value) {
 						view.setShadowLayer(1F, 1F, 1F, android.graphics.Color.argb(128, 0, 0, 0))
 					} else {
@@ -160,6 +200,7 @@ fun SharedWidgetPreview(
 	val widget = LocalSelectedWidget.current
 
 	val key = "widget_preview_${widget.appWidgetId}"
+	val motionScheme = MaterialTheme.motionScheme
 
 	with(receiver = sharedTransitionScope) {
 		WidgetPreview(
@@ -168,6 +209,7 @@ fun SharedWidgetPreview(
 				modifier.sharedElement(
 					sharedContentState = rememberSharedContentState(key),
 					animatedVisibilityScope = sharedAnimatedContentScope,
+					boundsTransform = { _, _ -> motionScheme.defaultSpatialSpec() },
 				),
 		)
 	}

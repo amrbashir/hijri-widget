@@ -31,12 +31,17 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonGroupScope
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +73,7 @@ fun NavGraphBuilder.logsDestination() {
 	composable(LOGS_DESTINATION) { LogsScreen() }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LogsScreen() {
 	LocalAppBarTitle.current.value = stringResource(R.string.logs)
@@ -76,6 +82,7 @@ private fun LogsScreen() {
 	val scope = rememberCoroutineScope()
 	val state by Logs.state.collectAsStateWithLifecycle()
 	var refreshing by remember { mutableStateOf(false) }
+	val pullState = rememberPullToRefreshState()
 	var showIssueDialog by rememberSaveable { mutableStateOf(false) }
 	var description by rememberSaveable { mutableStateOf("") }
 
@@ -105,8 +112,22 @@ private fun LogsScreen() {
 		)
 
 		state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-		
-		LogsContainer(state = state, modifier = Modifier.weight(1F).fillMaxWidth().mainNavigationBarPadding())
+
+		PullToRefreshBox(
+			isRefreshing = refreshing,
+			onRefresh = ::refreshLogs,
+			state = pullState,
+			modifier = Modifier.weight(1F).fillMaxWidth().mainNavigationBarPadding(),
+			indicator = {
+				PullToRefreshDefaults.LoadingIndicator(
+					state = pullState,
+					isRefreshing = refreshing,
+					modifier = Modifier.align(Alignment.TopCenter),
+				)
+			},
+		) {
+			LogsContainer(state = state, modifier = Modifier.fillMaxSize())
+		}
 	}
 
 	if (showIssueDialog) {
@@ -168,6 +189,7 @@ private fun LogsActions(
 
 	ButtonGroup(
 		overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+		modifier = Modifier.fillMaxWidth(),
 		horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
@@ -175,7 +197,7 @@ private fun LogsActions(
 			label = reportLabel,
 			onClick = onSend,
 			shapes = leadingShapes,
-			modifier = Modifier,
+			modifier = Modifier.weight(1F),
 			enabled = canSend && !refreshing,
 			primary = true,
 		) {

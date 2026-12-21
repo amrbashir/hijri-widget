@@ -28,7 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -74,6 +76,7 @@ fun PreferenceListScreen() {
 	val navController = LocalNavController.current
 	val weights = prefsManager.supportedFontWeights()
 	var showRestoreDefaultsDialog by rememberSaveable { mutableStateOf(false) }
+	val haptics = LocalHapticFeedback.current
 
 	PreferenceScreenLayout {
 		ScrollableScreenColumn(
@@ -292,6 +295,7 @@ fun PreferenceListScreen() {
 				TextButton(
 					onClick = {
 						showRestoreDefaultsDialog = false
+						haptics.performHapticFeedback(HapticFeedbackType.Confirm)
 						prefsManager.reset()
 					},
 				) {

@@ -4,7 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,9 +24,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.FilledIconButton
@@ -40,7 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Interpolatable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
@@ -49,6 +57,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
@@ -67,12 +77,23 @@ data class MainDestination(
 	val route: String,
 	@param:StringRes val label: Int,
 	val icon: ImageVector,
+	val selectedIcon: ImageVector,
 )
 
 val MAIN_DESTINATIONS =
 	listOf(
-		MainDestination(HOME_DESTINATION, R.string.navigation_home, Icons.Outlined.Home),
-		MainDestination(SETTINGS_DESTINATION, R.string.settings_title, Icons.Outlined.Settings),
+		MainDestination(
+			HOME_DESTINATION,
+			R.string.navigation_home,
+			Icons.Outlined.Home,
+			Icons.Filled.Home,
+		),
+		MainDestination(
+			SETTINGS_DESTINATION,
+			R.string.settings_title,
+			Icons.Outlined.Settings,
+			Icons.Filled.Settings,
+		),
 	)
 
 /**
@@ -161,13 +182,15 @@ private fun Pill(
 	modifier: Modifier = Modifier,
 	content: @Composable RowScope.() -> Unit,
 ) {
+	// One selection group, so accessibility services announce the destinations as a set
 	Row(
 		modifier =
 			modifier
 				.clip(CircleShape)
 				.background(MaterialTheme.colorScheme.surfaceContainer)
 				.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-				.padding(6.dp),
+				.padding(6.dp)
+				.selectableGroup(),
 		horizontalArrangement = Arrangement.spacedBy(4.dp),
 		content = content,
 	)
@@ -179,15 +202,48 @@ private fun DestinationButton(
 	selected: Boolean,
 	onClick: () -> Unit,
 ) {
+	val colors = MaterialTheme.colorScheme
+	val contentColor by animateColorAsState(
+		if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+		MaterialTheme.motionScheme.defaultEffectsSpec(),
+	)
+
+	// Grows out from the center of the selected destination and fades in, with the same
+	// springs as the M3 navigation bar's indicator
+	val indicatorWidth by animateFloatAsState(
+		targetValue = if (selected) 1F else 0F,
+		animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+	)
+	val indicatorAlpha by animateFloatAsState(
+		targetValue = if (selected) 1F else 0F,
+		animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+	)
+	val indicatorColor = colors.secondaryContainer
+
 	IconButton(
 		onClick = onClick,
 		modifier =
-			Modifier.semantics { this.selected = selected }.background(
-				color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-				shape = CircleShape,
-			),
+			Modifier
+				.semantics {
+					// Same role as the M3 navigation bar's items, so TalkBack reads them as tabs
+					role = Role.Tab
+					this.selected = selected
+				}.drawBehind {
+					val width = size.width * indicatorWidth.coerceAtLeast(0F)
+					drawRoundRect(
+						color = indicatorColor,
+						topLeft = Offset((size.width - width) / 2, 0F),
+						size = Size(width, size.height),
+						cornerRadius = CornerRadius(size.height / 2),
+						alpha = indicatorAlpha,
+					)
+				},
+		colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor),
 	) {
-		Icon(imageVector = destination.icon, contentDescription = stringResource(destination.label))
+		Icon(
+			imageVector = if (selected) destination.selectedIcon else destination.icon,
+			contentDescription = stringResource(destination.label),
+		)
 	}
 }
 

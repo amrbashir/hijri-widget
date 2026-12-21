@@ -2,7 +2,9 @@ package me.amrbashir.hijriwidget.preference_activity.composables
 
 import android.content.Intent
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,10 +21,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.BuildConfig
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
@@ -80,13 +87,7 @@ fun AppInfo() {
 			count = APP_INFO_ROW_COUNT,
 			supportingContent = { Text("${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})") },
 			verticalAlignment = Alignment.CenterVertically,
-			leadingContent = {
-				Image(
-					painter = adaptiveIconPainterResource(R.mipmap.ic_launcher),
-					contentDescription = null,
-					modifier = Modifier.size(64.dp),
-				)
-			},
+			leadingContent = { SpinningAppIcon() },
 		) {
 			Text(stringResource(R.string.app_name))
 		}
@@ -113,6 +114,29 @@ fun AppInfo() {
 			Text(stringResource(R.string.licenses_title))
 		}
 	}
+}
+
+/** The app icon, which does a bouncy spin when tapped, just because */
+@Composable
+private fun SpinningAppIcon() {
+	val scope = rememberCoroutineScope()
+	val rotation = remember { Animatable(0F) }
+	val spinSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+
+	Image(
+		painter = adaptiveIconPainterResource(R.mipmap.ic_launcher),
+		contentDescription = null,
+		modifier =
+			Modifier
+				.size(64.dp)
+				.graphicsLayer { rotationZ = rotation.value }
+				// A tap gesture, not clickable, because the spin only decorates: TalkBack skips it
+				.pointerInput(Unit) {
+					detectTapGestures {
+						scope.launch { rotation.animateTo(rotation.targetValue + 360F, spinSpec) }
+					}
+				},
+	)
 }
 
 @Composable

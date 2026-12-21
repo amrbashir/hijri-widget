@@ -5,6 +5,8 @@ import android.text.util.Linkify
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -86,8 +90,11 @@ private fun ChangelogEntryRow(
 ) {
 	var collapsed by remember { mutableStateOf(collapsed) }
 
+	val motionScheme = MaterialTheme.motionScheme
+	val haptics = LocalHapticFeedback.current
 	val arrowRotation by animateFloatAsState(
 		targetValue = if (collapsed) 0f else 180f,
+		animationSpec = motionScheme.fastSpatialSpec(),
 		label = "accordion-arrow",
 	)
 
@@ -95,7 +102,12 @@ private fun ChangelogEntryRow(
 		stringResource(if (collapsed) R.string.changelog_collapsed else R.string.changelog_expanded)
 	SegmentedRow(
 		modifier = Modifier.semantics { stateDescription = expansionState },
-		onClick = { collapsed = !collapsed },
+		onClick = {
+			val feedback = if (collapsed) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff
+			haptics.performHapticFeedback(feedback)
+
+			collapsed = !collapsed
+		},
 		index = index,
 		count = count,
 	) {
@@ -115,8 +127,12 @@ private fun ChangelogEntryRow(
 			}
 			AnimatedVisibility(
 				visible = !collapsed,
-				enter = expandVertically(expandFrom = Alignment.Top),
-				exit = shrinkVertically(shrinkTowards = Alignment.Top),
+				enter =
+					expandVertically(motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Top) +
+						fadeIn(motionScheme.defaultEffectsSpec()),
+				exit =
+					shrinkVertically(motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Top) +
+						fadeOut(motionScheme.fastEffectsSpec()),
 			) {
 				Box(Modifier.padding(top = 8.dp)) { content() }
 			}

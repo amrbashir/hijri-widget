@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -56,9 +58,21 @@ fun VisualDateFormatEditor(
 	val dragState = rememberDragAndDropState<DateFormatComponent>(dragAfterLongPress = true)
 	val draggedComponent = dragState.draggedItem?.data
 	var dropPosition by remember { mutableStateOf<DateComponentPosition?>(null) }
+	val haptics = LocalHapticFeedback.current
+
+	// Tick each time the dragged component moves over a different drop position
+	fun moveDropPosition(position: DateComponentPosition?) {
+		if (position != null && position != dropPosition) {
+			haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+		}
+
+		dropPosition = position
+	}
 
 	// Track the insertion gap targeted during dragging.
 	LaunchedEffect(draggedComponent?.id) {
+		if (draggedComponent != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+
 		// Clear the previous drop indicator.
 		dropPosition = null
 
@@ -95,6 +109,7 @@ fun VisualDateFormatEditor(
 						DateComponentDeleteZone(
 							dragState = dragState,
 							onComponentDropped = { component ->
+								haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
 								rows = rows.deleteComponent(component.id)
 								onPatternChange(rows.toDatePattern())
 								if (selectedComponentId == component.id) selectedComponentId = null
@@ -112,8 +127,9 @@ fun VisualDateFormatEditor(
 									dragState = dragState,
 									dropPosition = dropPosition,
 									selectedComponentId = selectedComponentId,
-									onComponentMoved = { dropPosition = it },
+									onComponentMoved = ::moveDropPosition,
 									onComponentDropped = { id, at ->
+										haptics.performHapticFeedback(HapticFeedbackType.GestureEnd)
 										rows = rows.moveComponent(id, at)
 										onPatternChange(rows.toDatePattern())
 									},
