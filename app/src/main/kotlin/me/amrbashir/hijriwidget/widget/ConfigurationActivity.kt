@@ -13,7 +13,6 @@ import me.amrbashir.hijriwidget.preference_activity.PreferencesScaffold
 import me.amrbashir.hijriwidget.preference_activity.changeLauncherIcon
 import me.amrbashir.hijriwidget.preference_activity.composables.WidgetSheet
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
-import me.amrbashir.hijriwidget.refreshSavedLocationInBackground
 
 class WidgetConfigurationActivity : ComponentActivity() {
 	// Get the App Widget ID from the intent that launched the activity
@@ -22,11 +21,6 @@ class WidgetConfigurationActivity : ComponentActivity() {
 			AppWidgetManager.EXTRA_APPWIDGET_ID,
 			AppWidgetManager.INVALID_APPWIDGET_ID,
 		) ?: AppWidgetManager.INVALID_APPWIDGET_ID
-	}
-
-	override fun onStart() {
-		super.onStart()
-		refreshSavedLocationInBackground(this)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {

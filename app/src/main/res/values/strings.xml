@@ -270,9 +270,9 @@
 	<string name="location_selected_city">Selected city · stays fixed until you change it</string>
 	<string name="location_device_source">Device location · updates while the app is open</string>
 	<string name="location_saved_device">Cannot update device location. Using your last saved place.</string>
-	<string name="location_blocked_city_option">Location permission is blocked. Open Settings or choose a city. Your saved place is kept.</string>
-	<string name="location_denied_city_option">Location permission was denied. Choose a city without permission. Your saved place is kept.</string>
-	<string name="location_failed_city_option">Could not find your location. Try again or choose a city. Your saved place is kept.</string>
+	<string name="location_blocked_city_option">Location permission is blocked. Open Settings or choose a city.</string>
+	<string name="location_denied_city_option">Location permission was denied. Choose a city without permission.</string>
+	<string name="location_failed_city_option">Could not find your location. Try again or choose a city.</string>
 	<string name="city_search">Search city or region</string>
 	<string name="city_no_results">No matching cities. Try another spelling or a nearby city.</string>
 

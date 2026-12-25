@@ -17,6 +17,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import me.amrbashir.hijriwidget.widget.HijriWidget
+import org.json.JSONObject
 
 /**
  * Version of the stored config, independent of the app version.
@@ -26,18 +27,18 @@ import me.amrbashir.hijriwidget.widget.HijriWidget
  * - v2: per-widget preferences, explicit Arabic date locale, TEXT_SIZE renamed to FONT_SIZE, and explicit dynamic color roles
  * - v3: PADDING_START/END renamed to PADDING_LEFT/RIGHT
  * - v4: DAY_START renamed to DAY_START_FIXED_TIME, and DAY_START_MODE added (Fixed, Maghrib or Fajr)
+ * - v5: the global location choice moved to each widget. The last device reading is saved in DEVICE_LOCATION.
  */
-private const val CONFIG_VERSION = 4
+private const val CONFIG_VERSION = 5
 private const val UNVERSIONED_CONFIG_VERSION = 1
 
-const val APP_PREFS_FILE = "HijriWidgetApp"
 private const val CONFIG_VERSION_KEY = "CONFIG_VERSION"
 
 private const val LEGACY_PREFS_FILE = "HijriWidgetPref"
 
 /** Migrates the stored config to [CONFIG_VERSION], must finish before anything reads preferences */
 suspend fun migrateConfig(context: Context) {
-	val appPrefs = context.getSharedPreferences(APP_PREFS_FILE, 0)
+	val appPrefs = context.getSharedPreferences(AppPreferencesManager.FILE_NAME, 0)
 	val legacyPrefs = context.getSharedPreferences(LEGACY_PREFS_FILE, 0)
 
 	var version =
@@ -54,6 +55,7 @@ suspend fun migrateConfig(context: Context) {
 			1 -> migrateV1ToV2(context, legacyPrefs)
 			2 -> migrateV2ToV3(context)
 			3 -> migrateV3ToV4(context)
+			4 -> migrateV4ToV5(context, appPrefs)
 		}
 
 		version++
@@ -141,6 +143,55 @@ private suspend fun migrateV3ToV4(context: Context) {
 			prefs.toMutablePreferences().apply {
 				rename(intPreferencesKey("DAY_START"), intPreferencesKey("DAY_START_FIXED_TIME"))
 				this[stringPreferencesKey("DAY_START_MODE")] = "Fixed"
+			}
+		}
+	}
+}
+
+private suspend fun migrateV4ToV5(
+	context: Context,
+	appPrefs: SharedPreferences,
+) = appPrefs.edit(commit = true) {
+	val latitudeKey = "LOCATION_LATITUDE"
+	val longitudeKey = "LOCATION_LONGITUDE"
+	val nameKey = "LOCATION_NAME"
+	val deviceEnabledKey = "LOCATION_DEVICE_ENABLED"
+
+	// The editor removes the legacy keys at commit, so they can still be read below.
+	listOf(latitudeKey, longitudeKey, nameKey, deviceEnabledKey).forEach(::remove)
+
+	val legacy = appPrefs.all
+	val latitude = (legacy[latitudeKey] as? Long)?.let(Double::fromBits) ?: return@edit
+	val longitude = (legacy[longitudeKey] as? Long)?.let(Double::fromBits) ?: return@edit
+	if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return@edit
+
+	val location = SavedLocation(latitude, longitude, legacy[nameKey] as? String)
+
+	// Device locations were saved before the source flag was introduced.
+	val useDevice = legacy[deviceEnabledKey] as? Boolean ?: true
+	val widgetLocation =
+		if (useDevice) {
+			val deviceLocationKey = "DEVICE_LOCATION"
+			val savedDeviceLocation =
+				(legacy[deviceLocationKey] as? String)?.let {
+					runCatching { SavedLocation.fromJson(JSONObject(it)) }.onFailure(logException).getOrNull()
+				}
+			if (savedDeviceLocation == null) putString(deviceLocationKey, location.toJson().toString())
+
+			WidgetLocation.Device
+		} else {
+			WidgetLocation.Fixed(location)
+		}
+
+	val widgetLocationKey = stringPreferencesKey("WIDGET_LOCATION")
+	val encodedLocation = widgetLocation.toJson().toString()
+
+	for (id in HijriWidget.glanceIds(context)) {
+		updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { prefs ->
+			if (prefs[widgetLocationKey].isNullOrEmpty()) {
+				prefs.toMutablePreferences().apply { this[widgetLocationKey] = encodedLocation }
+			} else {
+				prefs
 			}
 		}
 	}

@@ -90,7 +90,6 @@ fun DayStartScreen() {
 	val navController = LocalNavController.current
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 	val dayStart = prefsManager.dayStart()
-	val location = SavedLocation.current
 	var pickingTime by rememberSaveable { mutableStateOf(false) }
 
 	if (pickingTime) {
@@ -105,12 +104,11 @@ fun DayStartScreen() {
 					.fillMaxSize()
 					.imePadding(),
 		) {
-			LocationItem(location = location, onClick = { navController.navigateToLocation() })
+			LocationItem(location = dayStart.location, onClick = { navController.navigateToLocation() })
 
 			DayStartModes(
 				prefsManager = prefsManager,
 				dayStart = dayStart,
-				location = location,
 				onFixedClick = { pickingTime = true },
 			)
 		}
@@ -150,7 +148,6 @@ private fun LocationItem(
 private fun DayStartModes(
 	prefsManager: PreferencesManager,
 	dayStart: DayStart,
-	location: SavedLocation?,
 	onFixedClick: () -> Unit,
 ) {
 	SegmentedListGroup(
@@ -175,7 +172,6 @@ private fun DayStartModes(
 				index = index + 1,
 				count = count,
 				dayStart = dayStart,
-				location = location,
 				onClick = { prefsManager.dayStartMode.value = mode },
 			)
 		}
@@ -208,17 +204,16 @@ private fun SunModeItem(
 	index: Int,
 	count: Int,
 	dayStart: DayStart,
-	location: SavedLocation?,
 	onClick: () -> Unit,
 ) {
 	val todaysTime =
-		remember(mode, location) {
+		remember(mode, dayStart.location) {
 			dayStart.copy(mode = mode).todaysSunEventTime()
 		}
 
 	val status =
 		when {
-			location == null -> stringResource(R.string.day_start_needs_location)
+			dayStart.location == null -> stringResource(R.string.day_start_needs_location)
 			todaysTime != null -> stringResource(R.string.day_start_today_at, todaysTime)
 			else -> stringResource(R.string.day_start_no_event_today)
 		}
@@ -229,7 +224,7 @@ private fun SunModeItem(
 		index = index,
 		count = count,
 		selected = dayStart.mode == mode,
-		enabled = location != null,
+		enabled = dayStart.location != null,
 		onClick = onClick,
 	)
 }

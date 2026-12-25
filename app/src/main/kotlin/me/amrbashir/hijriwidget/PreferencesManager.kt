@@ -34,6 +34,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import me.amrbashir.hijriwidget.widget.HijriWidget
 import me.amrbashir.hijriwidget.widget.LockScreen
+import org.json.JSONObject
 import kotlin.math.roundToInt
 
 val Color.Companion.Dark: Color get() = Color(0xFF151515)
@@ -134,6 +135,14 @@ class PreferencesManager {
 		intPreference(
 			key = "DAY_START_FIXED_TIME",
 			default = 0, // 12:00 AM
+		)
+
+	val location =
+		preference(
+			key = stringPreferencesKey("WIDGET_LOCATION"),
+			default = null,
+			parser = { if (it.isEmpty()) null else WidgetLocation.fromJson(JSONObject(it)) },
+			serializer = { it?.toJson()?.toString().orEmpty() },
 		)
 
 	val calendarCalculationMethod =

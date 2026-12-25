@@ -31,7 +31,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,14 +46,20 @@ import androidx.core.app.ActivityCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import me.amrbashir.hijriwidget.AppPreferencesManager
+import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.SavedLocation
+import me.amrbashir.hijriwidget.WidgetLocation
+import me.amrbashir.hijriwidget.effectiveLocation
 import me.amrbashir.hijriwidget.getCurrentLocation
 import me.amrbashir.hijriwidget.hasCoarseLocationPermission
 import me.amrbashir.hijriwidget.isLocationEnabled
 import me.amrbashir.hijriwidget.logException
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
+import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.CityPicker
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
@@ -63,7 +68,6 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.AnimatedText
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.rememberRecheckedOnResume
-import me.amrbashir.hijriwidget.saveAndRefresh
 
 private const val LOCATION_DESTINATION = "/preferences/day-start/location"
 
@@ -80,17 +84,18 @@ fun LocationScreen() {
 	LocalAppBarTitleSlot.current.provide(stringResource(R.string.location_title))
 
 	val context = LocalContext.current
-	val state = rememberLocationSettingsState()
-	val deviceSelected = state.location != null && SavedLocation.useDeviceLocation
-	val citySelected = state.location != null && !SavedLocation.useDeviceLocation
+	val prefsManager = LocalSelectedWidget.current.prefsManager
+	val location = prefsManager.effectiveLocation()
+	val state = rememberLocationSettingsState(prefsManager)
+	val deviceSelected = prefsManager.location.value == WidgetLocation.Device
+	val citySelected = prefsManager.location.value is WidgetLocation.Fixed
 	var attemptedDevice by rememberSaveable { mutableStateOf(false) }
 
 	var pickingCity by rememberSaveable { mutableStateOf(false) }
 	if (pickingCity) {
 		CityPicker(onDismiss = { pickingCity = false }, onSelect = { city ->
-			SavedLocation.useDeviceLocation = false
-			city.location(context).saveAndRefresh(context)
 			state.clearFeedback()
+			prefsManager.location.value = WidgetLocation.Fixed(city.location(context))
 			attemptedDevice = false
 			pickingCity = false
 		})
@@ -102,7 +107,7 @@ fun LocationScreen() {
 			verticalArrangement = Arrangement.spacedBy(24.dp),
 		) {
 			ActiveLocation(
-				location = state.location,
+				location = location,
 				deviceSelected = deviceSelected,
 				usingLastSavedPlace = deviceSelected && state.status.action != null && !state.fetching,
 			)
@@ -114,7 +119,7 @@ fun LocationScreen() {
 				DeviceLocationRow(
 					selected = deviceSelected,
 					fetching = state.fetching,
-					feedback = state.status.takeIf { attemptedDevice || deviceSelected },
+					feedback = state.status.takeIf { deviceSelected || attemptedDevice },
 					onClick = {
 						attemptedDevice = true
 						state.requestLocation()
@@ -276,7 +281,6 @@ private enum class LocationPermissionStatus {
 private enum class LocationFetchStatus { Idle, Fetching, Failed, Denied, Blocked }
 
 private class LocationSettingsState(
-	val location: SavedLocation?,
 	val status: LocationPermissionStatus,
 	val fetching: Boolean,
 	val requestLocation: () -> Unit,
@@ -284,14 +288,13 @@ private class LocationSettingsState(
 )
 
 @Composable
-private fun rememberLocationSettingsState(): LocationSettingsState {
+private fun rememberLocationSettingsState(prefsManager: PreferencesManager): LocationSettingsState {
 	val context = LocalContext.current
 	val activity = LocalActivity.current
 	val coroutineScope = rememberCoroutineScope()
 
-	val location = SavedLocation.current
-
-	var fetchStatus by remember { mutableStateOf(LocationFetchStatus.Idle) }
+	var fetchStatus by remember(prefsManager) { mutableStateOf(LocationFetchStatus.Idle) }
+	var fetchJob by remember(prefsManager) { mutableStateOf<Job?>(null) }
 
 	val granted = rememberRecheckedOnResume { hasCoarseLocationPermission(context) }
 	val locationEnabled = rememberRecheckedOnResume { isLocationEnabled(context) }
@@ -306,34 +309,42 @@ private fun rememberLocationSettingsState(): LocationSettingsState {
 			else -> LocationPermissionStatus.Ready
 		}
 
+	fun selectDeviceLocation() {
+		if (AppPreferencesManager.deviceLocation.value == null) return
+		prefsManager.location.value = WidgetLocation.Device
+	}
+
 	fun fetchLocation() {
 		val activity = activity as? ComponentActivity ?: return
 		if (fetchStatus == LocationFetchStatus.Fetching) return
 		fetchStatus = LocationFetchStatus.Fetching
-		coroutineScope.launch {
-			val fetched =
-				try {
-					getCurrentLocation(activity)
-				} catch (e: CancellationException) {
-					fetchStatus = LocationFetchStatus.Idle
-					throw e
-				} catch (e: Exception) {
-					logException(e)
-					null
-				}
+		fetchJob =
+			coroutineScope.launch {
+				val fetched =
+					try {
+						getCurrentLocation(activity)
+					} catch (e: CancellationException) {
+						fetchStatus = LocationFetchStatus.Idle
+						throw e
+					} catch (e: Exception) {
+						logException(e)
+						null
+					}
 
-			// Without a rationale to show after a denial, Android won't show the prompt again
-			val permission = Manifest.permission.ACCESS_COARSE_LOCATION
-			val canAskAgain = ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)
+				if (fetched != null) selectDeviceLocation()
 
-			fetchStatus =
-				when {
-					fetched != null -> LocationFetchStatus.Idle
-					hasCoarseLocationPermission(activity) -> LocationFetchStatus.Failed
-					!canAskAgain -> LocationFetchStatus.Blocked
-					else -> LocationFetchStatus.Denied
-				}
-		}
+				// Without a rationale to show after a denial, Android won't show the prompt again
+				val permission = Manifest.permission.ACCESS_COARSE_LOCATION
+				val canAskAgain = ActivityCompat.shouldShowRequestPermissionRationale(activity, permission)
+
+				fetchStatus =
+					when {
+						fetched != null -> LocationFetchStatus.Idle
+						hasCoarseLocationPermission(activity) -> LocationFetchStatus.Failed
+						!canAskAgain -> LocationFetchStatus.Blocked
+						else -> LocationFetchStatus.Denied
+					}
+			}
 	}
 
 	val settingsLauncher =
@@ -352,6 +363,9 @@ private fun rememberLocationSettingsState(): LocationSettingsState {
 
 	fun requestLocation() {
 		if (fetchStatus == LocationFetchStatus.Fetching) return
+
+		selectDeviceLocation()
+
 		when (status) {
 			LocationPermissionStatus.Ready -> fetchLocation()
 			LocationPermissionStatus.NotAllowed,
@@ -363,15 +377,13 @@ private fun rememberLocationSettingsState(): LocationSettingsState {
 		}
 	}
 
-	LaunchedEffect(granted, locationEnabled) {
-		if (granted && locationEnabled && SavedLocation.useDeviceLocation) fetchLocation()
-	}
-
 	return LocationSettingsState(
-		location,
 		status,
 		fetchStatus == LocationFetchStatus.Fetching,
 		::requestLocation,
-		clearFeedback = { fetchStatus = LocationFetchStatus.Idle },
+		clearFeedback = {
+			fetchJob?.cancel()
+			fetchStatus = LocationFetchStatus.Idle
+		},
 	)
 }

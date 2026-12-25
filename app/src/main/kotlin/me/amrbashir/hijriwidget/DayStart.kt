@@ -50,11 +50,13 @@ fun PreferencesManager.dayStart() =
 	DayStart(
 		mode = dayStartMode.value,
 		fixedMinutes = dayStartFixedMinutes.value,
+		location = effectiveLocation(),
 	)
 
 data class DayStart(
 	val mode: DayStartMode,
 	val fixedMinutes: Int,
+	val location: SavedLocation?,
 ) {
 	private val startsBeforeMidnight: Boolean
 		get() =
@@ -71,7 +73,7 @@ data class DayStart(
 	 */
 	fun sunTransitionOn(day: ZonedDateTime): ZonedDateTime? {
 		val eventType = mode.sunEventType ?: return null
-		val location = SavedLocation.current ?: return null
+		val location = location ?: return null
 
 		val date = day.toLocalDate()
 		val dayBegin = date.atStartOfDay(day.zone)

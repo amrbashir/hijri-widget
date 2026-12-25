@@ -240,9 +240,9 @@
 	<string name="location_selected_city">مدينة مختارة · تبقى ثابتة حتى تغيّرها</string>
 	<string name="location_device_source">موقع الجهاز · يتم تحديثه أثناء فتح التطبيق</string>
 	<string name="location_saved_device">يتعذر تحديث موقع الجهاز. جارٍ استخدام آخر مكان محفوظ.</string>
-	<string name="location_blocked_city_option">إذن الموقع محظور. افتح الإعدادات أو اختر مدينة. يبقى مكانك المحفوظ كما هو.</string>
-	<string name="location_denied_city_option">تم رفض إذن الموقع. اختر مدينة دون منح الإذن. يبقى مكانك المحفوظ كما هو.</string>
-	<string name="location_failed_city_option">تعذر تحديد موقعك. حاول مجددًا أو اختر مدينة. يبقى مكانك المحفوظ كما هو.</string>
+	<string name="location_blocked_city_option">إذن الموقع محظور. افتح الإعدادات أو اختر مدينة.</string>
+	<string name="location_denied_city_option">تم رفض إذن الموقع. اختر مدينة دون منح الإذن.</string>
+	<string name="location_failed_city_option">تعذر تحديد موقعك. حاول مجددًا أو اختر مدينة.</string>
 	<string name="city_search">ابحث عن مدينة أو منطقة</string>
 	<string name="city_no_results">لا توجد مدن مطابقة. جرّب كتابة الاسم بطريقة أخرى أو ابحث عن مدينة قريبة.</string>
 

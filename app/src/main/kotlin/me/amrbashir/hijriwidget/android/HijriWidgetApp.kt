@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.amrbashir.hijriwidget.SavedLocation
+import me.amrbashir.hijriwidget.AppPreferencesManager
 import me.amrbashir.hijriwidget.logException
 import me.amrbashir.hijriwidget.migrateConfig
 import me.amrbashir.hijriwidget.widget.HijriLockScreenWidgetReceiver
@@ -25,12 +25,13 @@ class HijriWidgetApp : Application() {
 
 		val context = this
 
-		SavedLocation.init(context)
-
 		// Migration must finish before anything reads widget preferences.
 		// A failure is logged instead of crashing every app start, the failed step
 		// isn't marked done, so it's retried on the next start.
-		runBlocking { runCatching { migrateConfig(context) }.onFailure(logException) }
+		runBlocking {
+			runCatching { migrateConfig(context) }.onFailure(logException)
+			AppPreferencesManager.load(context)
+		}
 
 		runCatching { disableLockScreenWidget(context) }.onFailure(logException)
 

@@ -8,7 +8,7 @@ The Application does not knowingly collect any information at all.
 
 **Location**
 
-If you tap "Allow location" to use the Maghrib (sunset) or Fajr (dawn) Day Start options, the Application reads your approximate location each time you open it, rounds it to about 1 km, and saves it only on your device to calculate sunset and dawn times. It never reads your location in the background, widgets use the last location saved while the Application was open. When the saved location changes, it's looked up with your device's built-in geocoding service to show the name of your city, which may send it to its provider (Google on most Android phones). The Application itself never sends your location anywhere. You can deny or remove the permission at any time, the last saved location is then kept, and the other Day Start options work without it.
+If you choose device location for a widget's Maghrib (sunset) or Fajr (dawn) Day Start options, the Application reads your approximate location while it is open, rounds it to about 1 km, and saves the last reading on your device. Widgets that use device location share that reading, including if you deny or remove location permission after it was saved. Widgets set to a city use their own city until you change it. When your device location changes, the Application looks it up with your device's built-in geocoding service to show the name of your city, which may send it to its provider (Google on most Android phones). The Application itself never sends your location anywhere.
 
 **Third Party Access**
 

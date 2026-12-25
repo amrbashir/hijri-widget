@@ -35,17 +35,22 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.android.HijriWidgetApp
+import me.amrbashir.hijriwidget.logException
 import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationAction
 import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationBar
 import me.amrbashir.hijriwidget.preference_activity.composables.TopAppBar
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBlur
 import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.navigateToPreferences
-import me.amrbashir.hijriwidget.refreshSavedLocationInBackground
+import me.amrbashir.hijriwidget.refreshDeviceLocation
 
 class PreferenceActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,11 +62,6 @@ class PreferenceActivity : ComponentActivity() {
 		setContent {
 			PreferenceActivityContent()
 		}
-	}
-
-	override fun onStart() {
-		super.onStart()
-		refreshSavedLocationInBackground(this)
 	}
 
 	override fun onDestroy() {
@@ -119,6 +119,19 @@ fun PreferencesProvider(
 ) {
 	val navController = rememberNavController()
 	val context = LocalContext.current
+	val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+	LaunchedEffect(lifecycle, context) {
+		lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+			try {
+				refreshDeviceLocation(context)
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Exception) {
+				logException(e)
+			}
+		}
+	}
 
 	val selectedWidgetId = rememberSaveable { mutableStateOf(appWidgetId) }
 	val selectedWidget = remember { mutableStateOf<WidgetInstance?>(null) }
