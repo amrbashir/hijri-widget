@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Each widget can now choose its own city or use your device location for Maghrib and Fajr.
 - Reporting an issue from Settings → Logs now requires a description. The email draft includes your description and attaches the app logs.
 - General enhancements and improvements
 
