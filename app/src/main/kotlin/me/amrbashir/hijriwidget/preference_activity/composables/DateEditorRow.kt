@@ -18,13 +18,11 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
@@ -35,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mohamedrejeb.compose.dnd.DragAndDropState
 import com.mohamedrejeb.compose.dnd.drag.DraggableItem
@@ -177,12 +174,7 @@ private fun DateEditorRowHeader(
 ) {
 	Row(
 		modifier =
-			Modifier.fillMaxWidth().padding(
-				start = 12.dp,
-				end = 8.dp,
-				top = 4.dp,
-				bottom = 4.dp,
-			),
+			Modifier.fillMaxWidth().padding(start = 12.dp),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		Text(
@@ -202,19 +194,13 @@ private fun DeleteRowButton(
 	enabled: Boolean,
 	onClick: () -> Unit,
 ) {
-	CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-		IconButton(
-			enabled = enabled,
-			modifier = Modifier.size(24.dp),
-			onClick = onClick,
-		) {
-			Icon(
-				imageVector = Icons.Outlined.Delete,
-				contentDescription = stringResource(R.string.date_editor_delete_row, rowNumber),
-				modifier = Modifier.size(18.dp),
-				tint = MaterialTheme.colorScheme.onSurfaceVariant,
-			)
-		}
+	IconButton(enabled = enabled, onClick = onClick) {
+		Icon(
+			imageVector = Icons.Outlined.Delete,
+			contentDescription = stringResource(R.string.date_editor_delete_row, rowNumber),
+			modifier = Modifier.size(18.dp),
+			tint = MaterialTheme.colorScheme.onSurfaceVariant,
+		)
 	}
 }
 

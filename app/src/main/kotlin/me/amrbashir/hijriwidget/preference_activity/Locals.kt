@@ -11,6 +11,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.navigation.NavHostController
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationAction
+import me.amrbashir.hijriwidget.preloadSystemFonts
 import me.amrbashir.hijriwidget.widget.HijriWidget
 import me.amrbashir.hijriwidget.widget.LockScreen
 
@@ -52,12 +53,7 @@ data class WidgetInstance(
 			appWidgetId: Int,
 		): WidgetInstance {
 			val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
-			return WidgetInstance(
-				glanceId,
-				appWidgetId,
-				PreferencesManager.load(context, glanceId),
-				LockScreen.isLockScreenWidget(context, appWidgetId),
-			)
+			return load(context, glanceId, appWidgetId)
 		}
 
 		suspend fun load(
@@ -65,6 +61,17 @@ data class WidgetInstance(
 			glanceId: GlanceId,
 		): WidgetInstance {
 			val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+			return load(context, glanceId, appWidgetId)
+		}
+
+		private suspend fun load(
+			context: Context,
+			glanceId: GlanceId,
+			appWidgetId: Int,
+		): WidgetInstance {
+			// The widget preview needs the fonts as soon as it shows
+			preloadSystemFonts()
+
 			return WidgetInstance(
 				glanceId,
 				appWidgetId,

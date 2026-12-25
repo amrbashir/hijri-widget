@@ -44,6 +44,7 @@ import me.amrbashir.hijriwidget.android.AlarmReceiver
 import me.amrbashir.hijriwidget.applyFontWeight
 import me.amrbashir.hijriwidget.applyHorizontalAlignment
 import me.amrbashir.hijriwidget.logException
+import me.amrbashir.hijriwidget.preloadSystemFonts
 import me.amrbashir.hijriwidget.widgetCornerRadius
 import kotlin.math.roundToInt
 
@@ -85,6 +86,8 @@ class HijriWidget : GlanceAppWidget() {
 		val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
 		val isLockScreen = LockScreen.isLockScreenWidget(context, appWidgetId)
 
+		preloadSystemFonts()
+
 		provideContent {
 			val prefs = currentState<Preferences>()
 			val prefsManager = PreferencesManager.fromPreferences(prefs)
@@ -99,6 +102,8 @@ class HijriWidget : GlanceAppWidget() {
 		context: Context,
 		widgetCategory: Int,
 	) {
+		preloadSystemFonts()
+
 		provideContent {
 			GlanceTheme {
 				Content(PreferencesManager())

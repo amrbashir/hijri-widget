@@ -8,6 +8,12 @@
 - Reporting an issue from Settings → Logs now requires a description. The email draft includes your description and attaches the app logs.
 - General enhancements and improvements
 
+### Fixed
+
+- Fixed the bottom navigation covering the end of a screen when the device uses three-button navigation.
+- Fixed the keyboard covering the padding fields in Layout.
+- Made the delete and close buttons in the date editor easier to tap.
+
 ## [2.1.0] - 2026-12-01
 
 ### Added

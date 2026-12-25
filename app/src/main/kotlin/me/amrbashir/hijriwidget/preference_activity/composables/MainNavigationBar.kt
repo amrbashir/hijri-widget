@@ -20,10 +20,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -81,6 +84,9 @@ data class MainDestination(
 	val selectedIcon: ImageVector,
 )
 
+private val BAR_HEIGHT = 60.dp
+private val BAR_MARGIN = 16.dp
+
 val MAIN_DESTINATIONS =
 	listOf(
 		MainDestination(
@@ -111,7 +117,7 @@ fun MainNavigationBar(modifier: Modifier = Modifier) {
 		modifier =
 			modifier
 				.navigationBarsPadding()
-				.padding(16.dp),
+				.padding(BAR_MARGIN),
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.Center,
 	) {
@@ -288,7 +294,7 @@ private fun ActionButton() {
 
 		FilledIconButton(
 			onClick = { action?.onClick?.invoke() },
-			modifier = Modifier.padding(start = 10.dp).size(60.dp),
+			modifier = Modifier.padding(start = 10.dp).size(BAR_HEIGHT),
 			shapes =
 				IconButtonDefaults.shapes(
 					shape = buttonShape,
@@ -303,9 +309,15 @@ private fun ActionButton() {
 	}
 }
 
+/** Keeps content clear of [MainNavigationBar], which floats above the system navigation bar */
+@Composable
 fun Modifier.mainNavigationBarPadding(): Modifier =
-	composed {
-		if (LocalInWidgetSheet.current) this else padding(bottom = 112.dp)
+	if (LocalInWidgetSheet.current) {
+		this
+	} else {
+		this
+			.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+			.padding(bottom = BAR_HEIGHT + BAR_MARGIN * 2)
 	}
 
 fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
@@ -314,10 +326,9 @@ fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 
 		val density = LocalDensity.current
 		val bottomInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
-		val controlsHeight = 60.dp
 
 		blur {
-			val start = size.height - bottomInset - controlsHeight * 0.75F
+			val start = size.height - bottomInset - BAR_HEIGHT * 0.75F
 			blurRadiusSpec =
 				BlurRadiusSpec.linearGradient(
 					start = DpOffset(0.dp, start),

@@ -3,6 +3,8 @@ package me.amrbashir.hijriwidget
 import android.graphics.Typeface
 import android.os.Build
 import android.util.Xml
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
 import java.io.File
 
@@ -39,6 +41,11 @@ private val CONFIG_PATHS =
 	)
 
 private val systemFonts: Map<String, SystemFontFamily> by lazy { readSystemFonts() }
+
+/** Reads the system fonts off the main thread, so that UI shown after this doesn't read them on it */
+suspend fun preloadSystemFonts() {
+	withContext(Dispatchers.IO) { systemFonts }
+}
 
 fun systemFontFamilies(): List<String> = systemFonts.keys.sorted()
 
