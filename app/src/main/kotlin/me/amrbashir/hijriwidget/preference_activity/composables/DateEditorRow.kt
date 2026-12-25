@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -194,7 +195,7 @@ private fun DeleteRowButton(
 	enabled: Boolean,
 	onClick: () -> Unit,
 ) {
-	IconButton(enabled = enabled, onClick = onClick) {
+	IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), enabled = enabled) {
 		Icon(
 			imageVector = Icons.Outlined.Delete,
 			contentDescription = stringResource(R.string.date_editor_delete_row, rowNumber),
@@ -311,7 +312,11 @@ private fun DateComponentChip(
 
 @Composable
 private fun AddComponentButton(onClick: () -> Unit) {
-	IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
+	IconButton(
+		onClick = onClick,
+		shapes = IconButtonDefaults.shapes(),
+		modifier = Modifier.size(32.dp),
+	) {
 		Icon(
 			imageVector = Icons.Outlined.Add,
 			contentDescription = stringResource(R.string.date_editor_add),

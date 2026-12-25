@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.FormatAlignRight
 import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.material.icons.outlined.VerticalAlignCenter
 import androidx.compose.material.icons.outlined.VerticalAlignTop
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
@@ -273,7 +274,11 @@ private fun PaddingPickerFooter(onReset: () -> Unit) {
 			style = MaterialTheme.typography.bodySmall,
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 		)
-		TextButton(modifier = Modifier.align(Alignment.End), onClick = onReset) {
+		TextButton(
+			onClick = onReset,
+			shapes = ButtonDefaults.shapes(),
+			modifier = Modifier.align(Alignment.End),
+		) {
 			Text(stringResource(R.string.reset_to_default))
 		}
 	}

@@ -159,7 +159,7 @@ private fun RowScope.QuickLinkButton(link: QuickLink) {
 			ButtonDefaults
 				.textButtonColors()
 				.copy(contentColor = MaterialTheme.colorScheme.onSurface),
-		shape = RoundedCornerShape(12.dp),
+		shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
 		onClick = openLink,
 	) {
 		Column(

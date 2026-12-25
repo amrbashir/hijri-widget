@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -316,19 +317,23 @@ private fun CustomTimeDialog(onDismiss: () -> Unit) {
 			)
 		},
 		dismissButton = {
-			TextButton(onClick = onDismiss) {
+			TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
 				Text(stringResource(R.string.cancel))
 			}
 		},
 		confirmButton = {
 			// A typed time that isn't valid leaves the state at the last valid time, so saving
 			// then would store a time the user doesn't see
-			Button(enabled = timePickerState.isInputValid, onClick = {
-				prefsManager.dayStartFixedMinutes.value = timePickerState.hour * 60 + timePickerState.minute
-				prefsManager.dayStartMode.value = DayStartMode.Fixed
-				haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-				onDismiss()
-			}) {
+			Button(
+				onClick = {
+					prefsManager.dayStartFixedMinutes.value = timePickerState.hour * 60 + timePickerState.minute
+					prefsManager.dayStartMode.value = DayStartMode.Fixed
+					haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+					onDismiss()
+				},
+				shapes = ButtonDefaults.shapes(),
+				enabled = timePickerState.isInputValid,
+			) {
 				Text(stringResource(R.string.confirm))
 			}
 		},

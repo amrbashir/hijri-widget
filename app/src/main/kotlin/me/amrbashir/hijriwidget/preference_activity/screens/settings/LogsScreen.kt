@@ -164,12 +164,15 @@ private fun LogsScreen() {
 						if (Logs.openIssueDraft(context, description.text.toString())) description.clearText()
 						showIssueDialog = false
 					},
+					shapes = ButtonDefaults.shapes(),
 				) {
 					Text(stringResource(R.string.open_email_app))
 				}
 			},
 			dismissButton = {
-				TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) }
+				TextButton(onClick = dismiss, shapes = ButtonDefaults.shapes()) {
+					Text(stringResource(R.string.cancel))
+				}
 			},
 		)
 	}

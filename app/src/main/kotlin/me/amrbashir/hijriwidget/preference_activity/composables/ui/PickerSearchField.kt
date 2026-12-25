@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
@@ -41,7 +42,7 @@ fun PickerSearchField(
 			leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
 			trailingIcon = {
 				if (state.text.isNotEmpty()) {
-					IconButton(onClick = { state.clearText() }) {
+					IconButton(onClick = { state.clearText() }, shapes = IconButtonDefaults.shapes()) {
 						Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.clear_search))
 					}
 				}

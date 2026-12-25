@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardReturn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -336,7 +337,7 @@ private fun DateTextInput(
 				Button(
 					enabled = text.isNotEmpty(),
 					onClick = { onInsert(text) },
-					shape = MaterialTheme.shapes.small,
+					shapes = ButtonDefaults.shapes(),
 					contentPadding = PaddingValues(horizontal = 12.dp),
 				) {
 					Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))

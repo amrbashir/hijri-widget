@@ -168,6 +168,7 @@ private fun FullChangelogButton() {
 				),
 			)
 		},
+		shapes = ButtonDefaults.shapes(),
 	) {
 		Text(stringResource(R.string.full_changelog))
 		Spacer(Modifier.size(ButtonDefaults.IconSpacing))

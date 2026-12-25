@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -119,9 +120,12 @@ private fun CustomDateLanguageField(
 				style = MaterialTheme.typography.bodySmall,
 				color = MaterialTheme.colorScheme.onSurfaceVariant,
 			)
-			TextButton(onClick = {
-				uriHandler.openUri("http://www.i18nguy.com/unicode/language-identifiers.html")
-			}) {
+			TextButton(
+				onClick = {
+					uriHandler.openUri("http://www.i18nguy.com/unicode/language-identifiers.html")
+				},
+				shapes = ButtonDefaults.shapes(),
+			) {
 				Text(stringResource(R.string.date_editor_view_language_tags))
 			}
 		}

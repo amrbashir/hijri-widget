@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -101,6 +102,7 @@ fun ValueSlider(
 		) {
 			FilledTonalIconButton(
 				onClick = { changeValue(default) },
+				shapes = IconButtonDefaults.shapes(),
 				modifier = Modifier.padding(start = 8.dp),
 			) {
 				Icon(

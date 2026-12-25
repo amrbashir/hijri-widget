@@ -19,6 +19,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -149,7 +150,7 @@ private fun DateComponentOptionsHeader(
 
 @Composable
 private fun DeleteComponentButton(onClick: () -> Unit) {
-	IconButton(onClick = onClick) {
+	IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
 		Icon(
 			imageVector = Icons.Outlined.Delete,
 			contentDescription = stringResource(R.string.date_editor_delete_component),
@@ -160,7 +161,7 @@ private fun DeleteComponentButton(onClick: () -> Unit) {
 
 @Composable
 private fun CloseComponentOptionsButton(onClick: () -> Unit) {
-	IconButton(onClick = onClick) {
+	IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
 		Icon(
 			imageVector = Icons.Outlined.Close,
 			contentDescription = stringResource(R.string.date_editor_close_options),

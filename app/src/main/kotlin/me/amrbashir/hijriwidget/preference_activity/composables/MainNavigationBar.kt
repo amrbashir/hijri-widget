@@ -166,6 +166,7 @@ private fun RowScope.BackButton(
 		Box(Modifier.padding(end = 10.dp)) {
 			OutlinedIconButton(
 				onClick = onClick,
+				shapes = IconButtonDefaults.shapes(),
 				enabled = enabled,
 				modifier = Modifier.size(52.dp),
 				colors =

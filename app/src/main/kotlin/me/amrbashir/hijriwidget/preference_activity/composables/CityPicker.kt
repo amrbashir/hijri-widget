@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -135,7 +136,7 @@ private fun ColumnScope.CitySearchResults(
 
 @Composable
 private fun CitySearchRetry(onRetry: () -> Unit) {
-	TextButton(onClick = onRetry) {
+	TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
 		Text(text = stringResource(R.string.day_start_try_again))
 	}
 }

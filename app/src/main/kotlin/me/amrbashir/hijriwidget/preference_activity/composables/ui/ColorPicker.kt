@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -86,7 +87,7 @@ fun ColorPicker(
 			if (invalidHex) Text(stringResource(R.string.color_hex_invalid))
 		},
 		trailingIcon = {
-			IconButton(onClick = pasteColorFromClipboardAction) {
+			IconButton(onClick = pasteColorFromClipboardAction, shapes = IconButtonDefaults.shapes()) {
 				Icon(
 					imageVector = Icons.Outlined.ContentPaste,
 					contentDescription = stringResource(R.string.paste),
