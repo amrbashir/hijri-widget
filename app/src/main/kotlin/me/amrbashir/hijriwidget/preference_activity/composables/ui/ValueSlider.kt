@@ -18,6 +18,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,15 +57,15 @@ fun ValueSlider(
 	}
 
 	val motionScheme = MaterialTheme.motionScheme
+	val sliderState = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+	sliderState.value = value
 
 	Row(
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		Slider(
 			modifier = Modifier.weight(1F),
-			value = value,
-			valueRange = valueRange,
-			steps = steps,
+			state = sliderState,
 			onValueChange = {
 				// Tick on every step the thumb lands on, like a physical detent
 				if (it.roundToInt() != value.roundToInt()) haptics.performHapticFeedback(stepTick)

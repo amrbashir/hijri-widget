@@ -2,6 +2,7 @@ import com.mikepenz.aboutlibraries.plugin.StrictMode
 import me.amrbashir.hijriwidget.build.GenerateChangelogTask
 import me.amrbashir.hijriwidget.build.GenerateContributorsTask
 import me.amrbashir.hijriwidget.build.GenerateThirdPartyNoticesTask
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 plugins {
 	id("com.android.application")
@@ -21,7 +22,9 @@ val hasSigningConfig =
 
 android {
 	namespace = "me.amrbashir.hijriwidget"
-	compileSdk = 37
+	compileSdk {
+		version = release(37) { minorApiLevel = 2 }
+	}
 
 	defaultConfig {
 
@@ -100,12 +103,20 @@ aboutLibraries {
 	}
 }
 
+// Keep formatting checks independent of the changelog and contributor generators.
+configure<KtlintExtension> {
+	val generatedSources = layout.buildDirectory.dir("generated/source")
+	filter {
+		exclude { it.file.toPath().startsWith(generatedSources.get().asFile.toPath()) }
+	}
+}
+
 dependencies {
 	implementation("com.mikepenz:aboutlibraries-core:15.3.0")
-	implementation(platform("androidx.compose:compose-bom:2025.10.00"))
+	implementation(platform("androidx.compose:compose-bom-alpha:2026.12.01"))
 	implementation("androidx.core:core-ktx:1.17.0")
 	implementation("com.google.android.material:material:1.13.0")
-	implementation("androidx.compose.material3:material3:1.5.0")
+	implementation("androidx.compose.material3:material3")
 	implementation("androidx.compose.material:material-icons-extended:1.7.8")
 	implementation("androidx.activity:activity-ktx:1.11.0")
 	implementation("androidx.activity:activity-compose:1.11.0")
@@ -114,9 +125,9 @@ dependencies {
 	implementation("androidx.navigation:navigation-compose:2.9.5")
 	implementation("com.github.jeziellago:compose-markdown:0.5.7")
 	implementation("com.mohamedrejeb.dnd:compose-dnd:0.4.0")
-	implementation("androidx.compose.ui:ui:1.13.0-beta02")
-	implementation("androidx.compose.foundation:foundation:1.13.0-beta02")
-	implementation("androidx.compose.animation:animation:1.13.0-beta02")
+	implementation("androidx.compose.ui:ui")
+	implementation("androidx.compose.foundation:foundation")
+	implementation("androidx.compose.animation:animation")
 	implementation("com.godaddy.android.colorpicker:compose-color-picker:0.7.0")
 	implementation("dev.jamesyox:kastro:0.6.0")
 

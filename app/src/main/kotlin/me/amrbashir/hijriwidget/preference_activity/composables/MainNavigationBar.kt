@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -147,12 +148,13 @@ private fun RowScope.BackButton(
 ) {
 	val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 	val outerEdge = if (isRtl) Alignment.End else Alignment.Start
+	val sizeSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
 
 	AnimatedVisibility(
 		visible = enabled,
 		// Keep the circle intact while the later-drawn pill moves over it.
-		enter = expandHorizontally(expandFrom = outerEdge, clip = false),
-		exit = shrinkHorizontally(shrinkTowards = outerEdge, clip = false),
+		enter = expandHorizontally(sizeSpec, expandFrom = outerEdge, clip = false),
+		exit = shrinkHorizontally(sizeSpec, shrinkTowards = outerEdge, clip = false),
 	) {
 		// Animate the gap too, so removing this child cannot shift the centered row.
 		Box(Modifier.padding(end = 10.dp)) {
@@ -160,7 +162,6 @@ private fun RowScope.BackButton(
 				onClick = onClick,
 				enabled = enabled,
 				modifier = Modifier.size(52.dp),
-				shape = CircleShape,
 				colors =
 					IconButtonDefaults.outlinedIconButtonColors(
 						containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -255,15 +256,18 @@ private fun ActionButton() {
 	val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 	val outerEdge = if (isRtl) Alignment.Start else Alignment.End
 
-	val colors = MaterialTheme.colorScheme
 	val motionScheme = MaterialTheme.motionScheme
 
 	AnimatedContent(
 		targetState = action,
 		contentKey = { it != null },
 		transitionSpec = {
-			val enter = expandHorizontally(expandFrom = outerEdge, clip = false) + fadeIn()
-			val exit = shrinkHorizontally(shrinkTowards = outerEdge, clip = false) + fadeOut()
+			val sizeSpec = motionScheme.fastSpatialSpec<IntSize>()
+			val alphaSpec = motionScheme.fastEffectsSpec<Float>()
+			val enter =
+				expandHorizontally(sizeSpec, expandFrom = outerEdge, clip = false) + fadeIn(alphaSpec)
+			val exit =
+				shrinkHorizontally(sizeSpec, shrinkTowards = outerEdge, clip = false) + fadeOut(alphaSpec)
 			(enter togetherWith exit) using null
 		},
 		label = "Navigation action",
@@ -289,11 +293,6 @@ private fun ActionButton() {
 				IconButtonDefaults.shapes(
 					shape = buttonShape,
 					pressedShape = CircleShape,
-				),
-			colors =
-				IconButtonDefaults.filledIconButtonColors(
-					containerColor = colors.primary,
-					contentColor = colors.onPrimary,
 				),
 		) {
 			Icon(

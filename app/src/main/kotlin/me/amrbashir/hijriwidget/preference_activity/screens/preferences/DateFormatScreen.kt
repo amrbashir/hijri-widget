@@ -15,6 +15,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -100,7 +101,6 @@ fun DateFormatScreen() {
 						index = index,
 						count = formatCount,
 						selected = selected,
-						modifier = Modifier.fillMaxWidth(),
 						onClick = {
 							prefsManager.dateIsCustomFormat.value = false
 							prefsManager.dateFormat.value = format
@@ -112,7 +112,6 @@ fun DateFormatScreen() {
 					index = DATE_FORMAT_PRESETES.size,
 					count = formatCount,
 					selected = prefsManager.dateIsCustomFormat.value,
-					modifier = Modifier.fillMaxWidth(),
 					onClick = {
 						if (!prefsManager.dateIsCustomFormat.value &&
 							prefsManager.dateCustomFormat.value.isEmpty()
@@ -136,7 +135,7 @@ fun DateFormatScreen() {
 					) {
 						Text(
 							text = stringResource(R.string.date_format_editor_title),
-							style = MaterialTheme.typography.titleMedium,
+							style = MaterialTheme.typography.titleMediumEmphasized,
 							modifier = Modifier.semantics { heading() },
 						)
 						SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -159,6 +158,7 @@ fun DateFormatScreen() {
 							OutlinedTextField(
 								modifier = Modifier.fillMaxWidth(),
 								value = customPattern,
+								shape = OutlinedTextFieldDefaults.roundedShape,
 								isError = invalidPattern,
 								supportingText = {
 									if (patternError != null) Text(stringResource(patternError.messageRes))
@@ -230,7 +230,6 @@ private fun FormatOption(
 	selected: Boolean,
 	index: Int = 0,
 	count: Int = 1,
-	modifier: Modifier = Modifier,
 	onClick: () -> Unit,
 ) {
 	SegmentedRow(
@@ -239,7 +238,6 @@ private fun FormatOption(
 		onClick = onClick,
 		index = index,
 		count = count,
-		modifier = modifier,
 		leadingContent = {
 			RadioButton(
 				selected = selected,

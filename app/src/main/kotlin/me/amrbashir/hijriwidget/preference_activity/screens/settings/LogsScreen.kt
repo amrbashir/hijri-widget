@@ -1,7 +1,6 @@
 package me.amrbashir.hijriwidget.preference_activity.screens.settings
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -18,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,8 +38,10 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -84,7 +88,7 @@ private fun LogsScreen() {
 	var refreshing by remember { mutableStateOf(false) }
 	val pullState = rememberPullToRefreshState()
 	var showIssueDialog by rememberSaveable { mutableStateOf(false) }
-	var description by rememberSaveable { mutableStateOf("") }
+	val description = rememberTextFieldState()
 
 	fun refreshLogs() {
 		if (refreshing) return
@@ -133,7 +137,7 @@ private fun LogsScreen() {
 	if (showIssueDialog) {
 		val dismiss = {
 			showIssueDialog = false
-			description = ""
+			description.clearText()
 		}
 		AlertDialog(
 			onDismissRequest = dismiss,
@@ -142,21 +146,22 @@ private fun LogsScreen() {
 				Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 					Text(stringResource(R.string.issue_report_hint))
 					OutlinedTextField(
-						value = description,
-						onValueChange = { description = it },
+						state = description,
 						label = { Text(stringResource(R.string.issue_description)) },
+						labelPosition = TextFieldLabelPosition.Inside(),
 						placeholder = { Text(stringResource(R.string.issue_description_hint)) },
 						modifier = Modifier.fillMaxWidth(),
-						minLines = 3,
-						maxLines = 5,
+						shape = OutlinedTextFieldDefaults.roundedShape,
+						colors = OutlinedTextFieldDefaults.tonalColors(),
+						lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 5),
 					)
 				}
 			},
 			confirmButton = {
 				TextButton(
-					enabled = description.isNotBlank() && state.status == Logs.Status.Ready,
+					enabled = description.text.isNotBlank() && state.status == Logs.Status.Ready,
 					onClick = {
-						if (Logs.openIssueDraft(context, description)) description = ""
+						if (Logs.openIssueDraft(context, description.text.toString())) description.clearText()
 						showIssueDialog = false
 					},
 				) {
@@ -304,11 +309,7 @@ private fun RefreshIcon(loading: Boolean) {
 			val angle by transition.animateFloat(
 				initialValue = 0F,
 				targetValue = 360F,
-				animationSpec =
-					infiniteRepeatable(
-						tween(800, easing = LinearEasing),
-						RepeatMode.Restart,
-					),
+				animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)),
 				label = "refresh rotation",
 			)
 			angle

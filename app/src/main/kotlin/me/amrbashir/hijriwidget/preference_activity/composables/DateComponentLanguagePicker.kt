@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -125,9 +126,11 @@ private fun CustomDateLanguageField(
 			}
 		}
 
-		OutlinedTextField(
+		TextField(
 			value = language,
 			onValueChange = onLanguageChange,
+			shape = TextFieldDefaults.roundedShape,
+			colors = TextFieldDefaults.tonalColors(),
 			supportingText =
 				if (invalidLanguage) {
 					{ Text(stringResource(R.string.date_editor_language_error)) }

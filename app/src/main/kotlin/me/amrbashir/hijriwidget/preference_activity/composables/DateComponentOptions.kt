@@ -7,18 +7,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -61,17 +65,18 @@ fun DateComponentOptions(
 
 			Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				if (component.kind.patterns.isNotEmpty()) {
-					FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+					FlowRow(
+						modifier = Modifier.selectableGroup(),
+						horizontalArrangement = Arrangement.spacedBy(8.dp),
+					) {
 						component.kind.patterns.forEach { value ->
 							val pattern = component.copy(value = value).toDatePattern()
 							val preview = HijriDate.todayFormatted(prefsManager, pattern)
 
-							FilterChip(
+							DatePatternChip(
+								label = preview,
 								selected = component.value == value,
 								onClick = { onChange(component.copy(value = value)) },
-								label = {
-									Text(preview)
-								},
 							)
 						}
 					}
@@ -79,6 +84,7 @@ fun DateComponentOptions(
 					OutlinedTextField(
 						value = component.value,
 						onValueChange = { onChange(component.copy(value = it)) },
+						shape = OutlinedTextFieldDefaults.roundedShape,
 						label = {
 							Text(stringResource(component.kind.label))
 						},
@@ -98,6 +104,32 @@ fun DateComponentOptions(
 }
 
 @Composable
+private fun DatePatternChip(
+	label: String,
+	selected: Boolean,
+	onClick: () -> Unit,
+) {
+	FilterChip(
+		selected = selected,
+		onClick = onClick,
+		shapes = FilterChipDefaults.shapes(),
+		leadingIcon =
+			if (selected) {
+				{
+					Icon(
+						imageVector = Icons.Outlined.Check,
+						contentDescription = null,
+						modifier = Modifier.size(FilterChipDefaults.IconSize),
+					)
+				}
+			} else {
+				null
+			},
+		label = { Text(label) },
+	)
+}
+
+@Composable
 private fun DateComponentOptionsHeader(
 	label: String,
 	onDelete: () -> Unit,
@@ -110,7 +142,7 @@ private fun DateComponentOptionsHeader(
 		CloseComponentOptionsButton(onClick = onDismiss)
 		Text(
 			label,
-			style = MaterialTheme.typography.titleMedium,
+			style = MaterialTheme.typography.titleMediumEmphasized,
 			modifier = Modifier.weight(1F),
 			textAlign = TextAlign.Center,
 		)

@@ -2,11 +2,10 @@ package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -14,7 +13,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -24,9 +22,9 @@ import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
-import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.TimePickerDisplayMode
+import androidx.compose.material3.VibrantTimePickerDialog
 import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -43,6 +41,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
@@ -268,7 +268,6 @@ private fun DayStartModeRow(
 		onClick = onClick,
 		index = index,
 		count = count,
-		modifier = Modifier.fillMaxWidth(),
 		enabled = enabled,
 		leadingContent = {
 			if (enabled) {
@@ -283,7 +282,6 @@ private fun DayStartModeRow(
 	}
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomTimeDialog(onDismiss: () -> Unit) {
 	val context = LocalContext.current
@@ -291,6 +289,7 @@ private fun CustomTimeDialog(onDismiss: () -> Unit) {
 	val haptics = LocalHapticFeedback.current
 	var typingTime by rememberSaveable { mutableStateOf(false) }
 	val displayMode = if (typingTime) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker
+	val title = stringResource(R.string.day_start_mode_custom)
 
 	val timePickerState =
 		rememberTimePickerState(
@@ -306,21 +305,18 @@ private fun CustomTimeDialog(onDismiss: () -> Unit) {
 			.collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
 	}
 
-	TimePickerDialog(
+	VibrantTimePickerDialog(
 		onDismissRequest = onDismiss,
-		title = {
-			Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-				TimePickerDialogDefaults.Title(displayMode = displayMode)
-				Text(
-					AnnotatedString.fromHtml(stringResource(R.string.day_start_description)),
-					style = MaterialTheme.typography.bodySmall,
-					color = MaterialTheme.colorScheme.onSurfaceVariant,
-				)
-			}
-		},
+		modifier = Modifier.semantics { paneTitle = title },
 		modeToggleButton = {
 			TimePickerDialogDefaults.DisplayModeToggle(
-				onDisplayModeChange = { typingTime = !typingTime },
+				onDisplayModeChange = {
+					if (typingTime) {
+						timePickerState.hourInput = timePickerState.hour
+						timePickerState.minuteInput = timePickerState.minute
+					}
+					typingTime = !typingTime
+				},
 				displayMode = displayMode,
 			)
 		},
@@ -342,10 +338,22 @@ private fun CustomTimeDialog(onDismiss: () -> Unit) {
 			}
 		},
 	) {
-		if (displayMode == TimePickerDisplayMode.Picker) {
-			TimePicker(state = timePickerState, colors = TimePickerDefaults.vibrantColors())
+		if (typingTime) {
+			TimeInput(state = timePickerState, shapes = TimeInputDefaults.shapes())
 		} else {
-			TimeInput(state = timePickerState, colors = TimeInputDefaults.vibrantColors())
+			TimePicker(state = timePickerState, shapes = TimePickerDefaults.shapes())
 		}
+
+		AmPmExplanation(modifier = Modifier.align(Alignment.CenterHorizontally))
 	}
+}
+
+@Composable
+private fun AmPmExplanation(modifier: Modifier) {
+	Text(
+		AnnotatedString.fromHtml(stringResource(R.string.day_start_description)),
+		modifier = modifier.widthIn(max = 272.dp).padding(start = 8.dp, top = 12.dp, end = 8.dp),
+		style = MaterialTheme.typography.bodySmall,
+		color = MaterialTheme.colorScheme.onSurfaceVariant,
+	)
 }
