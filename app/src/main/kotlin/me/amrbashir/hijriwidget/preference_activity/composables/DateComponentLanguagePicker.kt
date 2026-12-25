@@ -1,17 +1,11 @@
 package me.amrbashir.hijriwidget.preference_activity.composables
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -23,14 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.amrbashir.hijriwidget.LANGUAGE_TAG
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.BorderlessSegmentedButton
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonOption
 
 @Composable
 fun DateComponentLanguagePicker(
@@ -42,55 +36,38 @@ fun DateComponentLanguagePicker(
 	val validLanguage = LANGUAGE_TAG.matches(language)
 	val deviceLocale = LocalConfiguration.current.locales[0]
 
-	Column(
-		modifier =
-			Modifier
-				.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-				.clip(MaterialTheme.shapes.medium),
-	) {
-		SingleChoiceSegmentedButtonRow(
-			modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-			space = 0.dp,
-		) {
-			listOf(
-				R.string.date_editor_device_language,
-				R.string.date_editor_custom_language,
-			).forEachIndexed { index, label ->
-				BorderlessSegmentedButton(
-					selected = customLanguage == (index == 1),
-					onClick = {
-						customLanguage = index == 1
-						if (!customLanguage) {
-							onChange(null)
-						} else if (validLanguage) {
-							onChange(language)
-						}
-					},
-					showLeadingDivider = index > 0,
-				) {
-					Text(stringResource(label))
+	Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+		ConnectedButtonGroup(
+			options =
+				listOf(
+					ConnectedButtonOption(R.string.date_editor_device_language),
+					ConnectedButtonOption(R.string.date_editor_custom_language),
+				),
+			selectedIndex = if (customLanguage) 1 else 0,
+			onSelected = { index ->
+				customLanguage = index == 1
+				if (!customLanguage) {
+					onChange(null)
+				} else if (validLanguage) {
+					onChange(language)
 				}
-			}
-		}
+			},
+		)
 
-		HorizontalDivider()
-
-		Column(Modifier.padding(16.dp)) {
-			if (customLanguage) {
-				CustomDateLanguageField(
-					language = language,
-					onLanguageChange = {
-						language = it
-						if (LANGUAGE_TAG.matches(it)) onChange(it)
-					},
-				)
-			} else {
-				Text(
-					stringResource(R.string.date_editor_device_language_hint, deviceLocale.displayName),
-					style = MaterialTheme.typography.bodySmall,
-					color = MaterialTheme.colorScheme.onSurfaceVariant,
-				)
-			}
+		if (customLanguage) {
+			CustomDateLanguageField(
+				language = language,
+				onLanguageChange = {
+					language = it
+					if (LANGUAGE_TAG.matches(it)) onChange(it)
+				},
+			)
+		} else {
+			Text(
+				stringResource(R.string.date_editor_device_language_hint, deviceLocale.displayName),
+				style = MaterialTheme.typography.bodySmall,
+				color = MaterialTheme.colorScheme.onSurfaceVariant,
+			)
 		}
 	}
 }

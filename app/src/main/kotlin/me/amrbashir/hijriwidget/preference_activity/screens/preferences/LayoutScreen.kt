@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -19,19 +18,13 @@ import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.material.icons.outlined.VerticalAlignCenter
 import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,12 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +49,8 @@ import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonOption
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
@@ -103,12 +94,12 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 			count = 2,
 			label = stringResource(R.string.layout_horizontal),
 		) {
-			AlignmentOptions(
+			ConnectedButtonGroup(
 				options =
 					listOf(
-						R.string.layout_left to Icons.Outlined.FormatAlignLeft,
-						R.string.layout_center to Icons.Outlined.FormatAlignCenter,
-						R.string.layout_right to Icons.Outlined.FormatAlignRight,
+						ConnectedButtonOption(R.string.layout_left, Icons.Outlined.FormatAlignLeft),
+						ConnectedButtonOption(R.string.layout_center, Icons.Outlined.FormatAlignCenter),
+						ConnectedButtonOption(R.string.layout_right, Icons.Outlined.FormatAlignRight),
 					),
 				selectedIndex = prefsManager.horizontalAlignment.value.ordinal,
 				onSelected = {
@@ -121,59 +112,15 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 			count = 2,
 			label = stringResource(R.string.layout_vertical),
 		) {
-			AlignmentOptions(
+			ConnectedButtonGroup(
 				options =
 					listOf(
-						R.string.layout_top to Icons.Outlined.VerticalAlignTop,
-						R.string.layout_center to Icons.Outlined.VerticalAlignCenter,
-						R.string.layout_bottom to Icons.Outlined.VerticalAlignBottom,
+						ConnectedButtonOption(R.string.layout_top, Icons.Outlined.VerticalAlignTop),
+						ConnectedButtonOption(R.string.layout_center, Icons.Outlined.VerticalAlignCenter),
+						ConnectedButtonOption(R.string.layout_bottom, Icons.Outlined.VerticalAlignBottom),
 					),
 				selectedIndex = prefsManager.verticalAlignment.value.ordinal,
 				onSelected = { prefsManager.verticalAlignment.value = VerticalAlignment.entries[it] },
-			)
-		}
-	}
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun AlignmentOptions(
-	options: List<Pair<Int, ImageVector>>,
-	selectedIndex: Int,
-	onSelected: (Int) -> Unit,
-) {
-	ButtonGroup(
-		overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-		modifier = Modifier.fillMaxWidth().selectableGroup(),
-		horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-	) {
-		options.forEachIndexed { index, (label, icon) ->
-			customItem(
-				buttonGroupContent = {
-					ToggleButton(
-						checked = index == selectedIndex,
-						onCheckedChange = { onSelected(index) },
-						modifier = Modifier.weight(1F).semantics { role = Role.RadioButton },
-						shapes =
-							when (index) {
-								0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-								options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-								else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-							},
-					) {
-						Icon(icon, contentDescription = stringResource(label))
-					}
-				},
-				menuContent = { menu ->
-					DropdownMenuItem(
-						text = { Text(stringResource(label)) },
-						leadingIcon = { Icon(icon, contentDescription = null) },
-						onClick = {
-							menu.dismiss()
-							onSelected(index)
-						},
-					)
-				},
 			)
 		}
 	}

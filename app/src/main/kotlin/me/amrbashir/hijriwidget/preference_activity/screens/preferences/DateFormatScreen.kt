@@ -17,9 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +49,8 @@ import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreen
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.VisualDateFormatEditor
 import me.amrbashir.hijriwidget.preference_activity.composables.parseDateFormatRows
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonOption
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.validateDatePatternStructure
@@ -138,21 +137,15 @@ fun DateFormatScreen() {
 							style = MaterialTheme.typography.titleMediumEmphasized,
 							modifier = Modifier.semantics { heading() },
 						)
-						SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-							val labels = listOf(R.string.date_format_visual, R.string.date_format_pattern)
-							labels.forEachIndexed {
-								index,
-								label,
-								->
-								SegmentedButton(
-									selected = showPattern == (index == 1),
-									onClick = { editingPattern = index == 1 },
-									shape = SegmentedButtonDefaults.itemShape(index = index, count = labels.size),
-								) {
-									Text(stringResource(label))
-								}
-							}
-						}
+						ConnectedButtonGroup(
+							options =
+								listOf(
+									ConnectedButtonOption(R.string.date_format_visual),
+									ConnectedButtonOption(R.string.date_format_pattern),
+								),
+							selectedIndex = if (showPattern) 1 else 0,
+							onSelected = { editingPattern = it == 1 },
+						)
 
 						if (showPattern) {
 							OutlinedTextField(
