@@ -253,7 +253,8 @@ private fun ButtonGroupScope.LogsAction(
 			Button(
 				onClick = onClick,
 				enabled = enabled,
-				modifier = modifier.animateWidth(interactionSource),
+				// The default limit is wider than the free space around an icon, so a pressed neighbor would shrink the icon.
+				modifier = modifier.animateWidth(interactionSource, compressionLimit = 8.dp),
 				shapes = ButtonDefaults.shapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
 				colors =
 					if (primary) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),

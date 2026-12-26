@@ -1,7 +1,6 @@
 package me.amrbashir.hijriwidget.preference_activity.composables
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +14,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -29,19 +29,16 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -278,7 +275,7 @@ private fun DateTextInput(
 	onInsert: (String) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	var text by remember { mutableStateOf("") }
+	val text = rememberTextFieldState()
 
 	Surface(
 		modifier = modifier,
@@ -287,40 +284,23 @@ private fun DateTextInput(
 	) {
 		Column(
 			modifier = Modifier.padding(12.dp),
-			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
-			val label = stringResource(R.string.date_editor_text)
-			Text(
-				text = label,
-				style = MaterialTheme.typography.bodySmall,
-				color = MaterialTheme.colorScheme.onSurfaceVariant,
-			)
-
-			BasicTextField(
-				value = text,
-				onValueChange = { text = it },
-				singleLine = true,
-				textStyle =
-					MaterialTheme.typography.bodyLarge.copy(
-						color = MaterialTheme.colorScheme.onSurface,
+			TextField(
+				state = text,
+				modifier = Modifier.fillMaxWidth(),
+				label = { Text(stringResource(R.string.date_editor_text)) },
+				labelPosition = TextFieldLabelPosition.Above(),
+				placeholder = { Text(stringResource(R.string.date_editor_text_placeholder)) },
+				lineLimits = TextFieldLineLimits.SingleLine,
+				// The card is the visible container, so the field has no background or indicator of its own.
+				colors =
+					TextFieldDefaults.colors(
+						focusedContainerColor = Color.Transparent,
+						unfocusedContainerColor = Color.Transparent,
+						focusedIndicatorColor = Color.Transparent,
+						unfocusedIndicatorColor = Color.Transparent,
 					),
-				cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-				modifier =
-					Modifier
-						.fillMaxWidth()
-						.semantics { contentDescription = label },
-				decorationBox = { input ->
-					Box {
-						if (text.isEmpty()) {
-							Text(
-								text = stringResource(R.string.date_editor_text_placeholder),
-								style = MaterialTheme.typography.bodyLarge,
-								color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6F),
-							)
-						}
-						input()
-					}
-				},
+				contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
 			)
 
 			Row(
@@ -332,11 +312,11 @@ private fun DateTextInput(
 					text = stringResource(R.string.date_editor_text_hint),
 					style = MaterialTheme.typography.bodySmall,
 					color = MaterialTheme.colorScheme.onSurfaceVariant,
-					modifier = Modifier.weight(1F),
+					modifier = Modifier.weight(1F).padding(start = 4.dp),
 				)
 				Button(
-					enabled = text.isNotEmpty(),
-					onClick = { onInsert(text) },
+					enabled = text.text.isNotEmpty(),
+					onClick = { onInsert(text.text.toString()) },
 					shapes = ButtonDefaults.shapes(),
 					contentPadding = PaddingValues(horizontal = 12.dp),
 				) {
