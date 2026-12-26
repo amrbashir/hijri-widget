@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -143,7 +142,7 @@ private fun ChangelogEntryRow(
 @Composable
 private fun LatestReleaseBadge() {
 	Surface(
-		shape = RoundedCornerShape(10.dp),
+		shape = MaterialTheme.shapes.medium,
 		color = MaterialTheme.colorScheme.surfaceContainer,
 		contentColor = MaterialTheme.colorScheme.primary,
 	) {

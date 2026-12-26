@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -281,7 +280,7 @@ private fun LogsContainer(
 	state: Logs.State,
 	modifier: Modifier = Modifier,
 ) {
-	val shape = RoundedCornerShape(16.dp)
+	val shape = MaterialTheme.shapes.large
 	Column(
 		modifier =
 			modifier

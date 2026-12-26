@@ -4,10 +4,17 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -241,9 +248,18 @@ private fun SharedTransitionScope.AnimatedDateComponentOptions(
 	onDelete: (String) -> Unit,
 	onDismiss: () -> Unit,
 ) {
+	val motionScheme = MaterialTheme.motionScheme
+
 	AnimatedContent(
 		targetState = component,
 		contentKey = { it?.id },
+		transitionSpec = {
+			(
+				fadeIn(motionScheme.defaultEffectsSpec()) +
+					scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.92F)
+			).togetherWith(fadeOut(motionScheme.fastEffectsSpec()))
+				.using(SizeTransform { _, _ -> motionScheme.defaultSpatialSpec() })
+		},
 		label = "Component options",
 	) { visibleComponent ->
 		if (visibleComponent != null) {
@@ -253,11 +269,15 @@ private fun SharedTransitionScope.AnimatedDateComponentOptions(
 					Modifier.sharedElement(
 						sharedContentState = rememberSharedContentState("component-options"),
 						animatedVisibilityScope = this@AnimatedContent,
+						boundsTransform = { _, _ -> motionScheme.defaultSpatialSpec() },
 					),
 				onChange = onChange,
 				onDelete = { onDelete(visibleComponent.id) },
 				onDismiss = onDismiss,
 			)
+		} else {
+			// Keep the full width so that only the height animates.
+			Spacer(Modifier.fillMaxWidth())
 		}
 	}
 }

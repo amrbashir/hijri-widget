@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Widgets
@@ -142,7 +141,7 @@ private fun WidgetsHomeScreen(widgets: List<WidgetInstance>) {
 				key(widget.appWidgetId) {
 					CompositionLocalProvider(LocalSelectedWidget provides widget) {
 						SharedWidgetPreview(
-							modifier = Modifier.shadow(6.dp, RoundedCornerShape(20.dp)),
+							modifier = Modifier.shadow(6.dp, MaterialTheme.shapes.largeIncreased),
 							onSettingsClick = { openWidgetPrefs(widget) },
 						)
 					}

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.outlined.Gavel
@@ -159,7 +158,7 @@ private fun RowScope.QuickLinkButton(link: QuickLink) {
 			ButtonDefaults
 				.textButtonColors()
 				.copy(contentColor = MaterialTheme.colorScheme.onSurface),
-		shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(12.dp)),
+		shapes = ButtonDefaults.shapes(shape = MaterialTheme.shapes.medium),
 		onClick = openLink,
 	) {
 		Column(

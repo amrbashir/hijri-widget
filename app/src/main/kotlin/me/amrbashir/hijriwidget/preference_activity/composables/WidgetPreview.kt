@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -120,7 +119,7 @@ fun WidgetPreview(
 		contentAlignment = Alignment.Center,
 		modifier =
 			modifier
-				.clip(RoundedCornerShape(20.dp))
+				.clip(MaterialTheme.shapes.largeIncreased)
 				.height(WIDGET_PREVIEW_HEIGHT)
 				.fillMaxWidth()
 				// Clearing the pixels shows the home screen wallpaper behind the window,
