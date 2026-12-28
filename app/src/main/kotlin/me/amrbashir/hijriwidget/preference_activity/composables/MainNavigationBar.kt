@@ -47,7 +47,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -59,7 +58,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -332,20 +330,19 @@ fun mainNavigationBarContentPadding(): PaddingValues {
 	return PaddingValues(bottom = systemBar + BAR_HEIGHT + BAR_MARGIN * 2)
 }
 
-fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
-	composed {
-		if (!enabled) return@composed this
+@Composable
+fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier {
+	if (!enabled) return this
 
-		val density = LocalDensity.current
-		val bottomInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
+	val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-		blur {
-			val start = size.height - bottomInset - BAR_HEIGHT * 0.75F
-			blurRadiusSpec =
-				BlurRadiusSpec.linearGradient(
-					start = DpOffset(0.dp, start),
-					end = DpOffset(0.dp, size.height),
-					stops = listOf(BlurStop(0F, 0.dp), BlurStop(1F, 24.dp)),
-				)
-		}
+	return this.blur {
+		val start = size.height - systemBar - BAR_HEIGHT * 0.75F
+		blurRadiusSpec =
+			BlurRadiusSpec.linearGradient(
+				start = DpOffset(0.dp, start),
+				end = DpOffset(0.dp, size.height),
+				stops = listOf(BlurStop(0F, 0.dp), BlurStop(1F, 24.dp)),
+			)
 	}
+}

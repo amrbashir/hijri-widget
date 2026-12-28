@@ -31,8 +31,8 @@ private val segmentSpacing = 2.dp
 
 @Composable
 fun SegmentedListGroup(
-	label: String? = null,
 	modifier: Modifier = Modifier,
+	label: String? = null,
 	headerAction: (@Composable () -> Unit)? = null,
 	content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -77,9 +77,9 @@ fun ListSectionHeader(
 @Composable
 fun SegmentedRow(
 	label: String,
+	modifier: Modifier = Modifier,
 	index: Int = 0,
 	count: Int = 1,
-	modifier: Modifier = Modifier,
 	onClick: (() -> Unit)? = null,
 	selected: Boolean? = null,
 	description: String? = null,
@@ -143,9 +143,9 @@ fun SegmentedRow(
 
 @Composable
 fun SegmentedRow(
+	modifier: Modifier = Modifier,
 	index: Int = 0,
 	count: Int = 1,
-	modifier: Modifier = Modifier,
 	onClick: (() -> Unit)? = null,
 	selected: Boolean? = null,
 	enabled: Boolean = true,
