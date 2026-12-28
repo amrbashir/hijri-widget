@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
@@ -27,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import me.amrbashir.hijriwidget.HijriDate
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.OnTextChange
 
 @Composable
 fun DateComponentOptions(
@@ -79,14 +83,16 @@ fun DateComponentOptions(
 						}
 					}
 				} else {
+					val text = remember { TextFieldState(component.value) }
+					text.OnTextChange { onChange(component.copy(value = it)) }
+
 					OutlinedTextField(
-						value = component.value,
-						onValueChange = { onChange(component.copy(value = it)) },
+						state = text,
 						shape = OutlinedTextFieldDefaults.roundedShape,
 						label = {
 							Text(stringResource(component.kind.label))
 						},
-						singleLine = true,
+						lineLimits = TextFieldLineLimits.SingleLine,
 						modifier = Modifier.fillMaxWidth(),
 					)
 				}

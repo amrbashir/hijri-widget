@@ -15,8 +15,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardReturn
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.KeyboardReturn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -249,7 +249,7 @@ private fun DateNewLineButton(
 			verticalAlignment = Alignment.CenterVertically,
 			horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
 		) {
-			Icon(Icons.Outlined.KeyboardReturn, null)
+			Icon(Icons.AutoMirrored.Outlined.KeyboardReturn, null)
 			Text(DateSeparator.NewLine.description, style = MaterialTheme.typography.labelLarge)
 		}
 	}

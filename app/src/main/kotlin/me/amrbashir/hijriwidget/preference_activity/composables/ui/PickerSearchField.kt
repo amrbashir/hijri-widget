@@ -12,8 +12,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -33,10 +35,10 @@ fun PickerSearchField(
 		color = MaterialTheme.colorScheme.surfaceBright,
 	) {
 		SearchBarDefaults.InputField(
-			state = state,
+			textFieldState = state,
+			// The results are always visible below the field, so there is nothing to expand.
+			searchBarState = rememberSearchBarState(SearchBarValue.Expanded),
 			onSearch = { keyboard?.hide() },
-			expanded = false,
-			onExpandedChange = {},
 			modifier = Modifier.fillMaxWidth(),
 			placeholder = { Text(placeholder) },
 			leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },

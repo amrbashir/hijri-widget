@@ -2,6 +2,9 @@ package me.amrbashir.hijriwidget.preference_activity.composables.ui
 
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material3.Icon
@@ -37,27 +40,31 @@ fun ColorPicker(
 	val clipboard = LocalClipboard.current
 
 	var initColor by remember { mutableStateOf(Color(initialColor)) }
-	var hexColor by remember { mutableStateOf(initColor.toHex()) }
+	val hexField = remember { TextFieldState(initColor.toHex()) }
+	// The last color that was reported, so a change from the picker isn't handled again as typed text.
+	var currentHex by remember { mutableStateOf(initColor.toHex()) }
 
 	val updateColorFromPickerAction = { newHsvColor: HsvColor ->
 		val newColor = newHsvColor.toColor()
-		hexColor = newColor.toHex()
+		currentHex = newColor.toHex()
+		hexField.setTextAndPlaceCursorAtEnd(currentHex)
 		onColorChanged(newColor)
 	}
 
-	val updateColorFromHexCodeAction = { hexStr: String ->
-		hexColor = hexStr.trim().removePrefix("#")
-		val parsedColor = hexColor.toColor()
-		if (parsedColor != null) {
-			initColor = parsedColor
-			onColorChanged(parsedColor)
+	hexField.OnTextChange { hex ->
+		if (hex != currentHex) {
+			currentHex = hex
+			hex.toColor()?.let {
+				initColor = it
+				onColorChanged(it)
+			}
 		}
 	}
 
 	val pasteColorFromClipboardAction: () -> Unit = {
 		coroutineScope.launch {
 			clipboard.getClipEntry()?.clipData?.getItemAt(0)?.text?.let {
-				updateColorFromHexCodeAction(it.toString())
+				hexField.setTextAndPlaceCursorAtEnd(it.toString().normalizeHex())
 			}
 		}
 	}
@@ -73,15 +80,19 @@ fun ColorPicker(
 		)
 	}
 
-	val invalidHex = hexColor.toColor() == null
+	val invalidHex = hexField.text.toString().toColor() == null
 	OutlinedTextField(
 		label = { Text(stringResource(R.string.color_hex_label)) },
 		modifier = Modifier.fillMaxWidth(),
 		shape = OutlinedTextFieldDefaults.roundedShape,
 		prefix = { Text("#") },
-		value = hexColor,
-		onValueChange = updateColorFromHexCodeAction,
-		singleLine = true,
+		state = hexField,
+		inputTransformation = {
+			val hex = asCharSequence().toString()
+			val normalized = hex.normalizeHex()
+			if (normalized != hex) replace(0, length, normalized)
+		},
+		lineLimits = TextFieldLineLimits.SingleLine,
 		isError = invalidHex,
 		supportingText = {
 			if (invalidHex) Text(stringResource(R.string.color_hex_invalid))
@@ -96,6 +107,8 @@ fun ColorPicker(
 		},
 	)
 }
+
+private fun String.normalizeHex(): String = trim().removePrefix("#")
 
 private fun String.toColor(): Color? {
 	if (length != 8 || any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) return null

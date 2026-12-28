@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +27,7 @@ import me.amrbashir.hijriwidget.LANGUAGE_TAG
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonOption
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.OnTextChange
 
 @Composable
 fun DateComponentLanguagePicker(
@@ -32,9 +35,10 @@ fun DateComponentLanguagePicker(
 	onChange: (String?) -> Unit,
 ) {
 	var customLanguage by remember { mutableStateOf(languageTag != null) }
-	var language by remember { mutableStateOf(languageTag.orEmpty()) }
-	val validLanguage = LANGUAGE_TAG.matches(language)
+	val language = remember { TextFieldState(languageTag.orEmpty()) }
 	val deviceLocale = LocalConfiguration.current.locales[0]
+
+	language.OnTextChange { if (LANGUAGE_TAG.matches(it)) onChange(it) }
 
 	Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 		ConnectedButtonGroup(
@@ -48,20 +52,14 @@ fun DateComponentLanguagePicker(
 				customLanguage = index == 1
 				if (!customLanguage) {
 					onChange(null)
-				} else if (validLanguage) {
-					onChange(language)
+				} else if (LANGUAGE_TAG.matches(language.text)) {
+					onChange(language.text.toString())
 				}
 			},
 		)
 
 		if (customLanguage) {
-			CustomDateLanguageField(
-				language = language,
-				onLanguageChange = {
-					language = it
-					if (LANGUAGE_TAG.matches(it)) onChange(it)
-				},
-			)
+			CustomDateLanguageField(language)
 		} else {
 			Text(
 				stringResource(R.string.date_editor_device_language_hint, deviceLocale.displayName),
@@ -73,11 +71,8 @@ fun DateComponentLanguagePicker(
 }
 
 @Composable
-private fun CustomDateLanguageField(
-	language: String,
-	onLanguageChange: (String) -> Unit,
-) {
-	val invalidLanguage = language.isNotEmpty() && !LANGUAGE_TAG.matches(language)
+private fun CustomDateLanguageField(language: TextFieldState) {
+	val invalidLanguage = language.text.isNotEmpty() && !LANGUAGE_TAG.matches(language.text)
 	val uriHandler = LocalUriHandler.current
 
 	Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -108,8 +103,7 @@ private fun CustomDateLanguageField(
 		}
 
 		TextField(
-			value = language,
-			onValueChange = onLanguageChange,
+			state = language,
 			shape = TextFieldDefaults.roundedShape,
 			colors = TextFieldDefaults.tonalColors(),
 			supportingText =
@@ -119,7 +113,7 @@ private fun CustomDateLanguageField(
 					null
 				},
 			isError = invalidLanguage,
-			singleLine = true,
+			lineLimits = TextFieldLineLimits.SingleLine,
 			modifier = Modifier.fillMaxWidth(),
 		)
 	}

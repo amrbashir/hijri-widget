@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatAlignCenter
 import androidx.compose.material.icons.outlined.FormatAlignLeft
@@ -26,10 +28,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -51,6 +50,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreen
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonOption
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.OnTextChange
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
@@ -129,12 +129,10 @@ private fun AlignmentPicker(prefsManager: PreferencesManager) {
 @Composable
 private fun PaddingPicker(prefsManager: PreferencesManager) {
 	val focusManager = LocalFocusManager.current
-	var top by remember(prefsManager) { mutableStateOf(prefsManager.paddingTop.value.toString()) }
-	var left by remember(prefsManager) { mutableStateOf(prefsManager.paddingLeft.value.toString()) }
-	var right by remember(prefsManager) { mutableStateOf(prefsManager.paddingRight.value.toString()) }
-	var bottom by remember(
-		prefsManager,
-	) { mutableStateOf(prefsManager.paddingBottom.value.toString()) }
+	val top = remember(prefsManager) { TextFieldState(prefsManager.paddingTop.value.toString()) }
+	val left = remember(prefsManager) { TextFieldState(prefsManager.paddingLeft.value.toString()) }
+	val right = remember(prefsManager) { TextFieldState(prefsManager.paddingRight.value.toString()) }
+	val bottom = remember(prefsManager) { TextFieldState(prefsManager.paddingBottom.value.toString()) }
 
 	Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)) {
 		Column(
@@ -145,11 +143,8 @@ private fun PaddingPicker(prefsManager: PreferencesManager) {
 				Spacer(modifier = Modifier.weight(1F))
 				PaddingInput(
 					label = stringResource(R.string.layout_top),
-					value = top,
-					onValueChange = {
-						top = it
-						it.toIntOrNull()?.let { value -> prefsManager.paddingTop.value = value }
-					},
+					state = top,
+					onValueChange = { prefsManager.paddingTop.value = it },
 					modifier = Modifier.weight(1F),
 				)
 				Spacer(modifier = Modifier.weight(1F))
@@ -160,21 +155,15 @@ private fun PaddingPicker(prefsManager: PreferencesManager) {
 			) {
 				PaddingInput(
 					label = stringResource(R.string.layout_left),
-					value = left,
-					onValueChange = {
-						left = it
-						it.toIntOrNull()?.let { value -> prefsManager.paddingLeft.value = value }
-					},
+					state = left,
+					onValueChange = { prefsManager.paddingLeft.value = it },
 					modifier = Modifier.weight(1F),
 				)
 				Spacer(modifier = Modifier.weight(1F))
 				PaddingInput(
 					label = stringResource(R.string.layout_right),
-					value = right,
-					onValueChange = {
-						right = it
-						it.toIntOrNull()?.let { value -> prefsManager.paddingRight.value = value }
-					},
+					state = right,
+					onValueChange = { prefsManager.paddingRight.value = it },
 					modifier = Modifier.weight(1F),
 				)
 			}
@@ -183,11 +172,8 @@ private fun PaddingPicker(prefsManager: PreferencesManager) {
 				Spacer(modifier = Modifier.weight(1F))
 				PaddingInput(
 					label = stringResource(R.string.layout_bottom),
-					value = bottom,
-					onValueChange = {
-						bottom = it
-						it.toIntOrNull()?.let { value -> prefsManager.paddingBottom.value = value }
-					},
+					state = bottom,
+					onValueChange = { prefsManager.paddingBottom.value = it },
 					modifier = Modifier.weight(1F),
 				)
 				Spacer(modifier = Modifier.weight(1F))
@@ -200,10 +186,10 @@ private fun PaddingPicker(prefsManager: PreferencesManager) {
 					prefsManager.paddingTop.reset()
 					prefsManager.paddingRight.reset()
 					prefsManager.paddingBottom.reset()
-					top = prefsManager.paddingTop.value.toString()
-					left = prefsManager.paddingLeft.value.toString()
-					right = prefsManager.paddingRight.value.toString()
-					bottom = prefsManager.paddingBottom.value.toString()
+					top.setTextAndPlaceCursorAtEnd(prefsManager.paddingTop.value.toString())
+					left.setTextAndPlaceCursorAtEnd(prefsManager.paddingLeft.value.toString())
+					right.setTextAndPlaceCursorAtEnd(prefsManager.paddingRight.value.toString())
+					bottom.setTextAndPlaceCursorAtEnd(prefsManager.paddingBottom.value.toString())
 				},
 			)
 		}
@@ -234,21 +220,24 @@ private fun PaddingPickerFooter(onReset: () -> Unit) {
 @Composable
 private fun PaddingInput(
 	label: String,
-	value: String,
-	onValueChange: (String) -> Unit,
+	state: TextFieldState,
+	onValueChange: (Int) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
+	val value = state.text.toString()
 	val invalid = value.isNotEmpty() && value.toIntOrNull() == null
 	val focusManager = LocalFocusManager.current
 
+	state.OnTextChange { text -> text.toIntOrNull()?.let(onValueChange) }
+
 	OutlinedTextField(
-		value = value,
+		state = state,
 		shape = OutlinedTextFieldDefaults.roundedShape,
-		onValueChange = {
-			if (it.all(Char::isDigit)) onValueChange(it)
+		inputTransformation = {
+			if (!asCharSequence().all(Char::isDigit)) revertAllChanges()
 		},
 		label = { Text(label) },
-		singleLine = true,
+		lineLimits = TextFieldLineLimits.SingleLine,
 		isError = invalid,
 		supportingText =
 			if (invalid) {
@@ -258,7 +247,7 @@ private fun PaddingInput(
 			},
 		textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
 		keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-		keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+		onKeyboardAction = { focusManager.clearFocus() },
 		modifier = modifier,
 	)
 }

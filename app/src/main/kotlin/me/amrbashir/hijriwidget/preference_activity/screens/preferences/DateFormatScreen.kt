@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Card
@@ -51,6 +52,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.VisualDateFormat
 import me.amrbashir.hijriwidget.preference_activity.composables.parseDateFormatRows
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ConnectedButtonOption
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.OnTextChange
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.validateDatePatternStructure
@@ -148,15 +150,17 @@ fun DateFormatScreen() {
 						)
 
 						if (showPattern) {
+							val pattern = remember { TextFieldState(customPattern) }
+							pattern.OnTextChange { prefsManager.dateCustomFormat.value = it }
+
 							OutlinedTextField(
 								modifier = Modifier.fillMaxWidth(),
-								value = customPattern,
+								state = pattern,
 								shape = OutlinedTextFieldDefaults.roundedShape,
 								isError = invalidPattern,
 								supportingText = {
 									if (patternError != null) Text(stringResource(patternError.messageRes))
 								},
-								onValueChange = { prefsManager.dateCustomFormat.value = it },
 							)
 							DateFormatGuideText()
 						} else if (parsedRows != null) {
