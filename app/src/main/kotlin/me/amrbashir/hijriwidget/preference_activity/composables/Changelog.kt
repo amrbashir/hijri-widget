@@ -32,7 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -121,7 +121,7 @@ private fun ChangelogEntryRow(
 				Icon(
 					imageVector = Icons.Outlined.KeyboardArrowDown,
 					contentDescription = null,
-					modifier = Modifier.rotate(arrowRotation),
+					modifier = Modifier.graphicsLayer { rotationZ = arrowRotation },
 				)
 			}
 			AnimatedVisibility(

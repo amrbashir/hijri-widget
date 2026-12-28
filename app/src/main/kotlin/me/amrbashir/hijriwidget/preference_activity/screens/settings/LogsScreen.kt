@@ -54,7 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -313,20 +313,19 @@ private fun RefreshIcon(loading: Boolean) {
 	val rotation =
 		if (loading) {
 			val transition = rememberInfiniteTransition(label = "refresh")
-			val angle by transition.animateFloat(
+			transition.animateFloat(
 				initialValue = 0F,
 				targetValue = 360F,
 				animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)),
 				label = "refresh rotation",
 			)
-			angle
 		} else {
-			0F
+			null
 		}
 
 	Icon(
 		imageVector = Icons.Outlined.Refresh,
-		modifier = Modifier.rotate(rotation),
+		modifier = Modifier.graphicsLayer { rotationZ = rotation?.value ?: 0F },
 		contentDescription = stringResource(R.string.refresh_logs),
 	)
 }

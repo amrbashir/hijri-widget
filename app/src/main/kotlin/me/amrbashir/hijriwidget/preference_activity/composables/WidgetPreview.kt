@@ -23,7 +23,9 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAbsoluteAlignment
 import androidx.compose.ui.Modifier
@@ -60,7 +62,8 @@ fun WidgetPreview(
 	val prefsManager = widget.prefsManager
 	val isLockScreen = widget.isLockScreen
 
-	val date = HijriDate.todayFormatted(prefsManager)
+	// Formats again only when a preference it reads changes, not on each animation frame
+	val date by remember(prefsManager) { derivedStateOf { HijriDate.todayFormatted(prefsManager) } }
 
 	val size = if (isLockScreen) LockScreen.tileSizeDp else SizeF(175F, 110F)
 

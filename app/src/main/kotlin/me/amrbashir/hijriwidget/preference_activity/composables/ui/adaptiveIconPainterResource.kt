@@ -3,6 +3,7 @@ package me.amrbashir.hijriwidget.preference_activity.composables.ui
 import android.graphics.drawable.AdaptiveIconDrawable
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
@@ -19,10 +20,11 @@ fun adaptiveIconPainterResource(
 	val res = LocalResources.current
 	val theme = LocalContext.current.theme
 
-	val adaptiveIcon = ResourcesCompat.getDrawable(res, id, theme) as? AdaptiveIconDrawable
-	return if (adaptiveIcon != null) {
-		BitmapPainter(adaptiveIcon.toBitmap().asImageBitmap())
-	} else {
-		painterResource(id)
-	}
+	val adaptiveIconPainter =
+		remember(id, res, theme) {
+			val adaptiveIcon = ResourcesCompat.getDrawable(res, id, theme) as? AdaptiveIconDrawable
+			adaptiveIcon?.let { BitmapPainter(it.toBitmap().asImageBitmap()) }
+		}
+
+	return adaptiveIconPainter ?: painterResource(id)
 }
