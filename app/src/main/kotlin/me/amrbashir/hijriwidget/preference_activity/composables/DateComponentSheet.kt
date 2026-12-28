@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,7 +91,8 @@ fun DateComponentSheet(
 
 			FlowRow(
 				modifier = Modifier.fillMaxWidth(),
-				maxItemsInEachRow = 4,
+				// With large text, the labels don't fit in four columns
+				maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.5F) 2 else 4,
 				horizontalArrangement = Arrangement.spacedBy(8.dp),
 				verticalArrangement = Arrangement.spacedBy(8.dp),
 			) {
