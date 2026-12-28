@@ -5,15 +5,13 @@
 ### Changed
 
 - Each widget can now choose its own city or use your device location for Maghrib and Fajr.
-- Reporting an issue from Settings → Logs now requires a description. The email draft includes your description and attaches the app logs.
-- General enhancements and improvements
+- Refreshed the app design with new shapes, animations and haptics.
+- General improvements and enhancements.
 
 ### Fixed
 
+- Fixed missing spaces and wrong order in some Arabic and mixed-language dates. Existing widgets update automatically.
 - Fixed the bottom navigation covering the end of a screen when the device uses three-button navigation.
-- Fixed the keyboard covering the padding fields in Layout.
-- Made the delete and close buttons in the date editor easier to tap.
-- Fixed cut-off text in the date editor when you add a component in Arabic or with large text.
 
 ## [2.1.0] - 2026-12-01
 
