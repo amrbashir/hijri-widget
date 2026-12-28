@@ -13,14 +13,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteSweep
@@ -59,6 +58,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -281,25 +282,28 @@ private fun LogsContainer(
 	modifier: Modifier = Modifier,
 ) {
 	val shape = MaterialTheme.shapes.large
-	Column(
-		modifier =
-			modifier
-				.clip(shape)
-				.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-				.verticalScroll(rememberScrollState())
-				.padding(12.dp),
+	// Logs are always left to right, also when the app language is not.
+	val lineStyle =
+		MaterialTheme.typography.bodySmall.copy(
+			fontFamily = FontFamily.Monospace,
+			textAlign = TextAlign.Left,
+			textDirection = TextDirection.Ltr,
+		)
+
+	SelectionContainer(
+		modifier = modifier.clip(shape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
 	) {
-		when (state.status) {
-			Logs.Status.Loading -> Text(stringResource(R.string.loading_logs))
-			Logs.Status.Failed -> Unit
-			Logs.Status.Ready ->
-				SelectionContainer {
-					Text(
-						state.logs.ifBlank { stringResource(R.string.no_logs) },
-						style = MaterialTheme.typography.bodySmall,
-						fontFamily = FontFamily.Monospace,
-					)
-				}
+		LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
+			when (state.status) {
+				Logs.Status.Loading -> item { Text(stringResource(R.string.loading_logs)) }
+				Logs.Status.Failed -> Unit
+				Logs.Status.Ready ->
+					if (state.lines.isEmpty()) {
+						item { Text(stringResource(R.string.no_logs)) }
+					} else {
+						items(state.lines) { Text(it, modifier = Modifier.fillMaxWidth(), style = lineStyle) }
+					}
+			}
 		}
 	}
 }

@@ -253,7 +253,6 @@
     <string name="refresh_logs">Refresh</string>
     <string name="loading_logs">Loading logs…</string>
     <string name="no_logs">No app logs available.</string>
-    <string name="logs_review_hint">Review logs before sending. Recent app logs may include error messages and input values. Android keeps a limited log buffer; older logs may no longer be available.</string>
     <string name="logs_read_failed">Could not load app logs. Try refreshing.</string>
     <string name="logs_send_failed">Could not open the email app.</string>
     <string name="no_email_app">No email app is installed. Install or enable an email app to send logs.</string>

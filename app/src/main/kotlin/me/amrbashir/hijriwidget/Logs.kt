@@ -31,7 +31,8 @@ object Logs {
 	enum class Status { Loading, Ready, Failed }
 
 	data class State(
-		val logs: String = "",
+		/** Newest line first. */
+		val lines: List<String> = emptyList(),
 		val status: Status = Status.Loading,
 		val error: Int? = null,
 	)
@@ -54,12 +55,12 @@ object Logs {
 	val state: StateFlow<State> get() = mutableState.asStateFlow()
 
 	suspend fun refresh() {
-		val onSuccess: (String) -> Unit = { text ->
+		val onSuccess: (List<String>) -> Unit = { lines ->
 			mutableState.update { current ->
 				val error = if (current.error == R.string.logs_read_failed) null else current.error
 
 				current.copy(
-					logs = text,
+					lines = lines,
 					status = Status.Ready,
 					error = error,
 				)
@@ -107,7 +108,7 @@ object Logs {
 			mutableState.update { it.copy(error = R.string.logs_send_failed) }
 		}
 
-		return runCatching { sendDraftEmail(context, current.logs, body) }
+		return runCatching { sendDraftEmail(context, current.lines.joinToString("\n"), body) }
 			.onSuccess(onSuccess)
 			.onFailure(onFailure)
 			.getOrDefault(false)
@@ -131,24 +132,21 @@ object Logs {
 
 		runCatching {
 			val clipboard = context.getSystemService(ClipboardManager::class.java)
-			clipboard.setPrimaryClip(ClipData.newPlainText("Hijri Widget logs", current.logs))
+			val text = current.lines.joinToString("\n")
+			clipboard.setPrimaryClip(ClipData.newPlainText("Hijri Widget logs", text))
 		}.onSuccess(onSuccess)
 			.onFailure(onFailure)
 	}
 
 	/** Without READ_LOGS, Android only exposes this app's UID. */
-	private fun read(): String {
+	private fun read(): List<String> {
 		val process = run("logcat", "-d", "-v", "threadtime", "-t", "2000")
 		return try {
 			val output = process.inputStream.bufferedReader().use { it.readText() }
 			check(process.waitFor(5, TimeUnit.SECONDS) && process.exitValue() == 0) {
 				"Could not read app logs"
 			}
-			output
-				.trimEnd()
-				.lines()
-				.asReversed()
-				.joinToString("\n")
+			if (output.isBlank()) emptyList() else output.trimEnd().lines().asReversed()
 		} finally {
 			process.destroy()
 		}

@@ -248,7 +248,6 @@
     <string name="refresh_logs">تحديث</string>
     <string name="loading_logs">جارٍ تحميل السجلات…</string>
     <string name="no_logs">لا توجد سجلات للتطبيق.</string>
-    <string name="logs_review_hint">راجع السجلات قبل إرسالها. قد تتضمن السجلات الحديثة رسائل خطأ وقيمًا أدخلتها. يحتفظ أندرويد بقدر محدود من السجلات، وقد لا تتوفر السجلات الأقدم.</string>
     <string name="logs_read_failed">تعذر تحميل سجلات التطبيق. حاول تحديثها.</string>
     <string name="logs_send_failed">تعذر فتح تطبيق البريد.</string>
     <string name="no_email_app">لا يوجد تطبيق بريد إلكتروني مثبّت. ثبّت تطبيق بريد أو فعّله لإرسال السجلات.</string>
