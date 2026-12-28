@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -245,7 +246,8 @@ private fun FormatOption(
 			)
 		},
 	) {
-		Text(label)
+		// Same direction as on the widget, which follows the date and not the app language
+		Text(label, style = LocalTextStyle.current.copy(textDirection = TextDirection.Content))
 	}
 }
 
