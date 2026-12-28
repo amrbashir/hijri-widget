@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation.NavGraphBuilder
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalOpenWidgetPrefs
@@ -56,10 +57,11 @@ import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBa
 import me.amrbashir.hijriwidget.preference_activity.composables.provideMainNavigationAction
 import me.amrbashir.hijriwidget.widget.HijriWidgetReceiver
 
-const val HOME_DESTINATION = "/"
+@Serializable
+data object HomeRoute
 
 fun NavGraphBuilder.homeDestination() {
-	animatedContentComposable(route = HOME_DESTINATION) { HomeScreen() }
+	animatedContentComposable<HomeRoute> { HomeScreen() }
 }
 
 @Composable

@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.HijriDateCalculationMethod
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
@@ -22,16 +23,17 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreen
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
-const val CALENDAR_CALCULATION_METHOD_DESTINATION = "/preferences/calendar-calculation-method"
+@Serializable
+data object CalendarCalculationMethodRoute
 
 fun NavGraphBuilder.calendarCalculationMethodDestination() {
-	animatedContentComposable(route = CALENDAR_CALCULATION_METHOD_DESTINATION) {
+	animatedContentComposable<CalendarCalculationMethodRoute> {
 		CalendarCalculationMethodScreen()
 	}
 }
 
 fun NavController.navigateToCalendarCalculationMethod() {
-	navigate(route = CALENDAR_CALCULATION_METHOD_DESTINATION)
+	navigate(route = CalendarCalculationMethodRoute)
 }
 
 @Composable

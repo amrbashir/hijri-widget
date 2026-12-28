@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.coroutines.flow.drop
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.DayStart
 import me.amrbashir.hijriwidget.DayStartMode
 import me.amrbashir.hijriwidget.PreferencesManager
@@ -69,14 +70,15 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedList
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import java.time.ZonedDateTime
 
-const val DAY_START_DESTINATION = "/preferences/day-start"
+@Serializable
+data object DayStartRoute
 
 fun NavGraphBuilder.dayStartDestination() {
-	animatedContentComposable(route = DAY_START_DESTINATION) { DayStartScreen() }
+	animatedContentComposable<DayStartRoute> { DayStartScreen() }
 }
 
 fun NavController.navigateToDayStart() {
-	navigate(route = DAY_START_DESTINATION)
+	navigate(route = DayStartRoute)
 }
 
 fun DayStart.todaysSunEventTime(): String? =

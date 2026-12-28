@@ -65,16 +65,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.Logs
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
 
-const val LOGS_DESTINATION = "/Settings/Logs"
+@Serializable
+data object LogsRoute
 
 fun NavGraphBuilder.logsDestination() {
-	composable(LOGS_DESTINATION) { LogsScreen() }
+	composable<LogsRoute> { LogsScreen() }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

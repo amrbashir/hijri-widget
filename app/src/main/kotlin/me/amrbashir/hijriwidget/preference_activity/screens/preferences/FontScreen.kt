@@ -23,6 +23,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
@@ -35,14 +36,15 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.systemFontFamilies
 import android.graphics.Typeface as AndroidTypeface
 
-const val FONT_DESTINATION = "/preferences/font"
+@Serializable
+data object FontRoute
 
 fun NavGraphBuilder.fontDestination() {
-	animatedContentComposable(route = FONT_DESTINATION) { FontScreen() }
+	animatedContentComposable<FontRoute> { FontScreen() }
 }
 
 fun NavController.navigateToFont() {
-	navigate(route = FONT_DESTINATION)
+	navigate(route = FontRoute)
 }
 
 @Composable

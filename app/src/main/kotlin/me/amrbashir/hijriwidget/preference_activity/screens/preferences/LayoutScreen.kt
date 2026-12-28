@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.HorizontalAlignment
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.R
@@ -54,14 +55,15 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.OnTextChange
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
-private const val LAYOUT_DESTINATION = "/preferences/layout"
+@Serializable
+private data object LayoutRoute
 
 fun NavGraphBuilder.layoutDestination() {
-	animatedContentComposable(route = LAYOUT_DESTINATION) { LayoutScreen() }
+	animatedContentComposable<LayoutRoute> { LayoutScreen() }
 }
 
 fun NavController.navigateToLayout() {
-	navigate(route = LAYOUT_DESTINATION)
+	navigate(route = LayoutRoute)
 }
 
 @Composable

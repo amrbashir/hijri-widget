@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.ColorMode
 import me.amrbashir.hijriwidget.DayStartMode
 import me.amrbashir.hijriwidget.R
@@ -53,18 +54,21 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ValueSlider
 import kotlin.math.roundToInt
 
-const val PREFERENCES_DESTINATION = "/preferences"
-const val PREFERENCES_LIST_DESTINATION = "/preferences/"
+@Serializable
+data object PreferencesRoute
+
+@Serializable
+data object PreferencesListRoute
 
 private const val FUNCTIONALITY_ROW_COUNT = 4
 private const val APPEARANCE_ROW_COUNT = 7
 
 fun NavGraphBuilder.preferenceListDestination() {
-	animatedContentComposable(route = PREFERENCES_LIST_DESTINATION) { PreferenceListScreen() }
+	animatedContentComposable<PreferencesListRoute> { PreferenceListScreen() }
 }
 
 fun NavController.navigateToPreferences() {
-	navigate(route = PREFERENCES_DESTINATION)
+	navigate(route = PreferencesRoute)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

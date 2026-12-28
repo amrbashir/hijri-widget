@@ -48,6 +48,7 @@ import androidx.navigation.NavGraphBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.AppPreferencesManager
 import me.amrbashir.hijriwidget.PreferencesManager
 import me.amrbashir.hijriwidget.R
@@ -69,14 +70,15 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedList
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.rememberRecheckedOnResume
 
-private const val LOCATION_DESTINATION = "/preferences/day-start/location"
+@Serializable
+private data object LocationRoute
 
 fun NavGraphBuilder.locationDestination() {
-	animatedContentComposable(route = LOCATION_DESTINATION) { LocationScreen() }
+	animatedContentComposable<LocationRoute> { LocationScreen() }
 }
 
 fun NavController.navigateToLocation() {
-	navigate(route = LOCATION_DESTINATION)
+	navigate(route = LocationRoute)
 }
 
 @Composable

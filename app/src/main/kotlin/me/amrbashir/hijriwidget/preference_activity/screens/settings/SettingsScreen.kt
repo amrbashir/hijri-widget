@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
@@ -20,10 +21,11 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
-const val SETTINGS_DESTINATION = "/Settings"
+@Serializable
+data object SettingsRoute
 
 fun NavGraphBuilder.settingsDestination() {
-	composable(route = SETTINGS_DESTINATION) { SettingsScreen() }
+	composable<SettingsRoute> { SettingsScreen() }
 }
 
 @Composable
@@ -34,7 +36,7 @@ private fun SettingsScreen() {
 	ScreenLayout {
 		ScrollableScreenColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {
 			SegmentedRow(
-				onClick = { navController.navigate(LOGS_DESTINATION) },
+				onClick = { navController.navigate(LogsRoute) },
 				leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null) },
 				supportingContent = { Text(stringResource(R.string.logs_description)) },
 			) {

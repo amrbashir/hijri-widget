@@ -8,6 +8,7 @@ plugins {
 	id("com.android.application")
 	id("com.mikepenz.aboutlibraries.plugin.android")
 	id("org.jetbrains.kotlin.plugin.compose")
+	id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 val gitSha = "git rev-parse --short HEAD".executeCommand()

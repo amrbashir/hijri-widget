@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.DATE_FORMAT_PRESETES
 import me.amrbashir.hijriwidget.HijriDate
 import me.amrbashir.hijriwidget.R
@@ -57,14 +58,15 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedList
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.validateDatePatternStructure
 
-const val DATE_FORMAT_DESTINATION = "/preferences/date-format"
+@Serializable
+data object DateFormatRoute
 
 fun NavGraphBuilder.dateFormatDestination() {
-	animatedContentComposable(route = DATE_FORMAT_DESTINATION) { DateFormatScreen() }
+	animatedContentComposable<DateFormatRoute> { DateFormatScreen() }
 }
 
 fun NavController.navigateToDateFormat() {
-	navigate(route = DATE_FORMAT_DESTINATION)
+	navigate(route = DateFormatRoute)
 }
 
 @Composable

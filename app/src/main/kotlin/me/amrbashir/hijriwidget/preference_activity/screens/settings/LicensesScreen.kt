@@ -1,6 +1,5 @@
 package me.amrbashir.hijriwidget.preference_activity.screens.settings
 
-import android.net.Uri
 import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,10 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
@@ -43,22 +44,27 @@ import me.amrbashir.hijriwidget.preference_activity.composables.ui.ListSectionHe
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
-private const val LICENSES_DESTINATION = "/Settings/Licenses"
-private const val LICENSE_DETAILS_DESTINATION = "$LICENSES_DESTINATION/{componentId}"
+@Serializable
+private data object LicensesRoute
+
+@Serializable
+private data class LicenseDetailsRoute(
+	val componentId: String,
+)
 
 fun NavGraphBuilder.licensesDestination() {
-	composable(LICENSES_DESTINATION) { LicensesScreen() }
-	composable(LICENSE_DETAILS_DESTINATION) { entry ->
-		LicenseDetailsScreen(componentId = checkNotNull(entry.arguments?.getString("componentId")))
+	composable<LicensesRoute> { LicensesScreen() }
+	composable<LicenseDetailsRoute> { entry ->
+		LicenseDetailsScreen(componentId = entry.toRoute<LicenseDetailsRoute>().componentId)
 	}
 }
 
 fun NavController.navigateToLicenses() {
-	navigate(LICENSES_DESTINATION)
+	navigate(LicensesRoute)
 }
 
 private fun NavController.navigateToLicenseDetails(componentId: String) {
-	navigate("$LICENSES_DESTINATION/${Uri.encode(componentId)}")
+	navigate(LicenseDetailsRoute(componentId))
 }
 
 @Composable

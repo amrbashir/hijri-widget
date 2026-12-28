@@ -48,7 +48,7 @@ import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationAc
 import me.amrbashir.hijriwidget.preference_activity.composables.MainNavigationBar
 import me.amrbashir.hijriwidget.preference_activity.composables.TopAppBar
 import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBlur
-import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
+import me.amrbashir.hijriwidget.preference_activity.screens.HomeRoute
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.navigateToPreferences
 import me.amrbashir.hijriwidget.refreshDeviceLocation
 
@@ -89,7 +89,7 @@ private fun PreferenceActivityContent() {
 				TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
 			PreferencesScaffold(
-				startDestination = HOME_DESTINATION,
+				startDestination = HomeRoute,
 				modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
 				topBar = {
 					TopAppBar(
@@ -169,7 +169,7 @@ fun PreferencesProvider(
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun PreferencesScaffold(
-	startDestination: String,
+	startDestination: Any,
 	modifier: Modifier = Modifier,
 	topBar: @Composable () -> Unit = {},
 ) {

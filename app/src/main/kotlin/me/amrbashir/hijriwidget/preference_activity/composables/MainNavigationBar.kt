@@ -69,16 +69,17 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalInWidgetSheet
 import me.amrbashir.hijriwidget.preference_activity.LocalMainNavigationActionSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
-import me.amrbashir.hijriwidget.preference_activity.screens.HOME_DESTINATION
-import me.amrbashir.hijriwidget.preference_activity.screens.settings.SETTINGS_DESTINATION
+import me.amrbashir.hijriwidget.preference_activity.screens.HomeRoute
+import me.amrbashir.hijriwidget.preference_activity.screens.settings.SettingsRoute
 
 data class MainDestination(
-	val route: String,
+	val route: Any,
 	@param:StringRes val label: Int,
 	val icon: ImageVector,
 	val selectedIcon: ImageVector,
@@ -90,13 +91,13 @@ private val BAR_MARGIN = 16.dp
 val MAIN_DESTINATIONS =
 	listOf(
 		MainDestination(
-			HOME_DESTINATION,
+			HomeRoute,
 			R.string.navigation_home,
 			Icons.Outlined.Home,
 			Icons.Filled.Home,
 		),
 		MainDestination(
-			SETTINGS_DESTINATION,
+			SettingsRoute,
 			R.string.settings_title,
 			Icons.Outlined.Settings,
 			Icons.Filled.Settings,
@@ -111,7 +112,7 @@ val MAIN_DESTINATIONS =
 fun MainNavigationBar(modifier: Modifier = Modifier) {
 	val navController = LocalNavController.current
 	val entry by navController.currentBackStackEntryAsState()
-	val currentRoute = entry?.destination?.route
+	val currentDestination = entry?.destination
 
 	Row(
 		modifier =
@@ -122,19 +123,20 @@ fun MainNavigationBar(modifier: Modifier = Modifier) {
 		horizontalArrangement = Arrangement.Center,
 	) {
 		BackButton(
-			enabled = currentRoute != HOME_DESTINATION,
+			enabled = currentDestination?.hasRoute<HomeRoute>() != true,
 			onClick = { navController.navigateUp() },
 		)
 
 		Pill(modifier = Modifier.zIndex(1F)) {
 			MAIN_DESTINATIONS.forEach { destination ->
+				val selected = currentDestination?.hasRoute(destination.route::class) == true
 				DestinationButton(
 					destination = destination,
-					selected = currentRoute == destination.route,
+					selected = selected,
 					onClick = {
-						if (currentRoute != destination.route) {
+						if (!selected) {
 							navController.navigate(destination.route) {
-								popUpTo(HOME_DESTINATION)
+								popUpTo(HomeRoute)
 								launchSingleTop = true
 							}
 						}

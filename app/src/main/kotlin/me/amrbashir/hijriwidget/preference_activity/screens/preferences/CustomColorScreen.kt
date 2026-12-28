@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import kotlinx.serialization.Serializable
 import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
@@ -19,11 +20,14 @@ import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreen
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ColorPicker
 
-private const val CUSTOM_TEXT_COLOR_DESTINATION = "/preferences/color/text"
-private const val CUSTOM_BACKGROUND_COLOR_DESTINATION = "/preferences/color/background"
+@Serializable
+private data object CustomTextColorRoute
+
+@Serializable
+private data object CustomBackgroundColorRoute
 
 fun NavGraphBuilder.customColorDestination() {
-	animatedContentComposable(route = CUSTOM_TEXT_COLOR_DESTINATION) {
+	animatedContentComposable<CustomTextColorRoute> {
 		val prefsManager = LocalSelectedWidget.current.prefsManager
 		CustomColorScreen(
 			label = stringResource(R.string.text_color),
@@ -31,7 +35,7 @@ fun NavGraphBuilder.customColorDestination() {
 			onColorChanged = { prefsManager.textCustomColor.value = it.toArgb() },
 		)
 	}
-	animatedContentComposable(route = CUSTOM_BACKGROUND_COLOR_DESTINATION) {
+	animatedContentComposable<CustomBackgroundColorRoute> {
 		val prefsManager = LocalSelectedWidget.current.prefsManager
 		CustomColorScreen(
 			label = stringResource(R.string.background_color),
@@ -42,11 +46,11 @@ fun NavGraphBuilder.customColorDestination() {
 }
 
 fun NavController.navigateToCustomTextColor() {
-	navigate(route = CUSTOM_TEXT_COLOR_DESTINATION)
+	navigate(route = CustomTextColorRoute)
 }
 
 fun NavController.navigateToCustomBackgroundColor() {
-	navigate(route = CUSTOM_BACKGROUND_COLOR_DESTINATION)
+	navigate(route = CustomBackgroundColorRoute)
 }
 
 @Composable

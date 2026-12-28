@@ -14,8 +14,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import me.amrbashir.hijriwidget.preference_activity.screens.homeDestination
-import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
-import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_LIST_DESTINATION
+import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PreferencesListRoute
+import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PreferencesRoute
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.calendarCalculationMethodDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.customColorDestination
 import me.amrbashir.hijriwidget.preference_activity.screens.preferences.dateFormatDestination
@@ -30,7 +30,7 @@ import me.amrbashir.hijriwidget.preference_activity.screens.settings.settingsDes
 
 @Composable
 fun Navigation(
-	startDestination: String,
+	startDestination: Any,
 	modifier: Modifier = Modifier,
 ) {
 	val navController = LocalNavController.current
@@ -74,10 +74,7 @@ fun Navigation(
 		settingsDestination()
 		logsDestination()
 		licensesDestination()
-		navigation(
-			route = PREFERENCES_DESTINATION,
-			startDestination = PREFERENCES_LIST_DESTINATION,
-		) {
+		navigation<PreferencesRoute>(startDestination = PreferencesListRoute) {
 			preferenceListDestination()
 			dateFormatDestination()
 			dayStartDestination()
@@ -90,11 +87,10 @@ fun Navigation(
 	}
 }
 
-fun NavGraphBuilder.animatedContentComposable(
-	route: String,
-	content: @Composable () -> Unit,
+inline fun <reified T : Any> NavGraphBuilder.animatedContentComposable(
+	noinline content: @Composable () -> Unit,
 ) {
-	composable(route) {
+	composable<T> {
 		CompositionLocalProvider(
 			LocalAnimatedContentScope provides this,
 		) {

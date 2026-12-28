@@ -12,7 +12,7 @@ import me.amrbashir.hijriwidget.preference_activity.PreferencesProvider
 import me.amrbashir.hijriwidget.preference_activity.PreferencesScaffold
 import me.amrbashir.hijriwidget.preference_activity.changeLauncherIcon
 import me.amrbashir.hijriwidget.preference_activity.composables.WidgetSheet
-import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PREFERENCES_DESTINATION
+import me.amrbashir.hijriwidget.preference_activity.screens.preferences.PreferencesRoute
 
 class WidgetConfigurationActivity : ComponentActivity() {
 	// Get the App Widget ID from the intent that launched the activity
@@ -54,7 +54,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
 							setResult(RESULT_OK, res)
 						},
 					) {
-						PreferencesScaffold(startDestination = PREFERENCES_DESTINATION)
+						PreferencesScaffold(startDestination = PreferencesRoute)
 					}
 				}
 			}

@@ -15,8 +15,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.cornerRadius
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import androidx.navigation.NavDestination
-import androidx.navigation.NavDestination.Companion.hierarchy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -95,11 +93,6 @@ fun logTimestamp(date: Long = System.currentTimeMillis()): String {
 val logException = fun(tr: Throwable) {
 	Log.e("Exception", null, tr)
 }
-
-fun NavDestination.hasRouteInHierarchy(route: String): Boolean =
-	this.hierarchy.any {
-		it.route == route
-	}
 
 fun Char.isAsciiLetter(): Boolean = this in 'a'..'z' || this in 'A'..'Z'
 
