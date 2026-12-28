@@ -3,6 +3,8 @@ package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -26,9 +28,9 @@ import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalSelectedWidget
 import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
-import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
+import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarContentPadding
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ListSectionHeader
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.PickerSearchField
-import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 import me.amrbashir.hijriwidget.systemFontFamilies
 import android.graphics.Typeface as AndroidTypeface
@@ -68,30 +70,28 @@ fun FontScreen() {
 		) {
 			PickerSearchField(state = searchField, placeholder = stringResource(R.string.font_search))
 
-			ScrollableScreenColumn(
-				modifier = Modifier.weight(1F),
-				verticalArrangement = Arrangement.spacedBy(16.dp),
+			LazyColumn(
+				modifier = Modifier.weight(1F).selectableGroup(),
+				contentPadding = mainNavigationBarContentPadding(),
+				verticalArrangement = Arrangement.spacedBy(2.dp),
 			) {
-				SegmentedListGroup(
-					label = stringResource(R.string.font_family),
-					modifier = Modifier.selectableGroup(),
-				) {
-					choices.forEachIndexed { index, choice ->
-						FontChoiceItem(
-							choice = choice,
-							index = index,
-							count = choices.size,
-							selected = choice.familyName == prefsManager.textFontFamily.value.ifEmpty { null },
-							onClick = {
-								prefsManager.textFontFamily.value = choice.familyName.orEmpty()
-								prefsManager.textWeight.value = prefsManager.getFontWeight().toFloat()
-							},
-						)
-					}
+				item { ListSectionHeader(label = stringResource(R.string.font_family)) }
+				itemsIndexed(choices) { index, choice ->
+					FontChoiceItem(
+						choice = choice,
+						index = index,
+						count = choices.size,
+						selected = choice.familyName == prefsManager.textFontFamily.value.ifEmpty { null },
+						onClick = {
+							prefsManager.textFontFamily.value = choice.familyName.orEmpty()
+							prefsManager.textWeight.value = prefsManager.getFontWeight().toFloat()
+						},
+					)
 				}
-
 				if (choices.isEmpty()) {
-					Text(stringResource(R.string.font_no_results), style = MaterialTheme.typography.bodySmall)
+					item {
+						Text(stringResource(R.string.font_no_results), style = MaterialTheme.typography.bodySmall)
+					}
 				}
 			}
 		}

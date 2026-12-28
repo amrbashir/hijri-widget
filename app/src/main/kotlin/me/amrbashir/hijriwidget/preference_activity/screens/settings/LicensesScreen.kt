@@ -38,7 +38,8 @@ import me.amrbashir.hijriwidget.R
 import me.amrbashir.hijriwidget.preference_activity.LocalAppBarTitleSlot
 import me.amrbashir.hijriwidget.preference_activity.LocalNavController
 import me.amrbashir.hijriwidget.preference_activity.composables.ScreenLayout
-import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarPadding
+import me.amrbashir.hijriwidget.preference_activity.composables.mainNavigationBarContentPadding
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ListSectionHeader
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedListGroup
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
 
@@ -88,7 +89,8 @@ private fun LicensesScreen() {
 	val navController = LocalNavController.current
 	ScreenLayout {
 		LazyColumn(
-			modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
+			modifier = Modifier.fillMaxSize(),
+			contentPadding = mainNavigationBarContentPadding(),
 			verticalArrangement = Arrangement.spacedBy(2.dp),
 		) {
 			item {
@@ -131,14 +133,7 @@ private fun LicensesScreen() {
 					modifier = Modifier.padding(bottom = 14.dp),
 				)
 			}
-			item {
-				Text(
-					text = stringResource(R.string.licenses_libraries),
-					style = MaterialTheme.typography.labelLarge,
-					color = MaterialTheme.colorScheme.primary,
-					modifier = Modifier.padding(start = 16.dp, bottom = 14.dp),
-				)
-			}
+			item { ListSectionHeader(label = stringResource(R.string.licenses_libraries)) }
 			if (libraries == null) {
 				item { LicenseLoadingIndicator() }
 			} else {
@@ -231,7 +226,8 @@ private fun LibraryLicenseScreen(library: Library) {
 	val sourceLabel = stringResource(R.string.licenses_source)
 	ScreenLayout {
 		LazyColumn(
-			modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
+			modifier = Modifier.fillMaxSize(),
+			contentPadding = mainNavigationBarContentPadding(),
 			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
 			item {
@@ -280,7 +276,8 @@ private fun DatasetLicenseScreen(
 	val attribution = rememberRawText(attributionResource)
 	ScreenLayout {
 		LazyColumn(
-			modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
+			modifier = Modifier.fillMaxSize(),
+			contentPadding = mainNavigationBarContentPadding(),
 			verticalArrangement = Arrangement.spacedBy(16.dp),
 		) {
 			item {
@@ -332,7 +329,8 @@ private fun RawLicenseScreen(
 			LicenseLoadingIndicator()
 		} else {
 			LazyColumn(
-				modifier = Modifier.fillMaxSize().mainNavigationBarPadding(),
+				modifier = Modifier.fillMaxSize(),
+				contentPadding = mainNavigationBarContentPadding(),
 				verticalArrangement = Arrangement.spacedBy(12.dp),
 			) {
 				items(text.split("\n\n")) { paragraph -> LicenseParagraph(text = paragraph) }

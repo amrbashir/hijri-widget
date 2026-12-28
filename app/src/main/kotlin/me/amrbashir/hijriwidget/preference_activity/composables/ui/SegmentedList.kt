@@ -43,7 +43,6 @@ fun SegmentedListGroup(
 		if (label != null) {
 			ListSectionHeader(
 				label = label,
-				modifier = Modifier.padding(bottom = 16.dp - segmentSpacing),
 				action = headerAction,
 			)
 		}
@@ -51,14 +50,18 @@ fun SegmentedListGroup(
 	}
 }
 
+/** The label above segmented rows. Lazy lists show it as their own item, spaced like [SegmentedListGroup]. */
 @Composable
-private fun ListSectionHeader(
+fun ListSectionHeader(
 	label: String,
 	modifier: Modifier = Modifier,
 	action: (@Composable () -> Unit)? = null,
 ) {
 	Row(
-		modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+		modifier =
+			modifier
+				.fillMaxWidth()
+				.padding(start = 16.dp, end = 16.dp, bottom = 16.dp - segmentSpacing),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		Text(

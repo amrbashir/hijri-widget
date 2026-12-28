@@ -17,10 +17,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
@@ -320,6 +322,15 @@ fun Modifier.mainNavigationBarPadding(): Modifier =
 			.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
 			.padding(bottom = BAR_HEIGHT + BAR_MARGIN * 2)
 	}
+
+/** Same as [mainNavigationBarPadding], but for lazy lists, so their items scroll behind the bar */
+@Composable
+fun mainNavigationBarContentPadding(): PaddingValues {
+	if (LocalInWidgetSheet.current) return PaddingValues()
+
+	val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+	return PaddingValues(bottom = systemBar + BAR_HEIGHT + BAR_MARGIN * 2)
+}
 
 fun Modifier.mainNavigationBlur(enabled: Boolean): Modifier =
 	composed {
