@@ -13,6 +13,7 @@
 - Fixed the bottom navigation covering the end of a screen when the device uses three-button navigation.
 - Fixed the keyboard covering the padding fields in Layout.
 - Made the delete and close buttons in the date editor easier to tap.
+- Fixed cut-off text in the date editor when you add a component in Arabic or with large text.
 
 ## [2.1.0] - 2026-12-01
 

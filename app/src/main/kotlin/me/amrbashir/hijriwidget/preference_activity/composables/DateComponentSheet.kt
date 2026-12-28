@@ -2,17 +2,14 @@ package me.amrbashir.hijriwidget.preference_activity.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -37,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -133,6 +129,7 @@ fun DateComponentSheet(
 	}
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DateComponentGrid(
 	onInsert: (DateFormatComponent) -> Unit,
@@ -140,30 +137,18 @@ private fun DateComponentGrid(
 ) {
 	val prefsManager = LocalSelectedWidget.current.prefsManager
 
-	val tileHeight =
-		with(LocalDensity.current) {
-			42.dp +
-				MaterialTheme.typography.bodySmall.lineHeight
-					.toDp() +
-				MaterialTheme.typography.titleLarge.lineHeight
-					.toDp()
-		}
-
-	LazyVerticalGrid(
-		columns = GridCells.Fixed(2),
-		modifier = modifier.height(tileHeight * 2 + 10.dp),
-		userScrollEnabled = false,
+	FlowRow(
+		modifier = modifier,
+		maxItemsInEachRow = 2,
 		horizontalArrangement = Arrangement.spacedBy(10.dp),
 		verticalArrangement = Arrangement.spacedBy(10.dp),
 	) {
-		items(
-			listOf(
-				DateComponentKind.Day,
-				DateComponentKind.Month,
-				DateComponentKind.Year,
-				DateComponentKind.Weekday,
-			),
-		) { kind ->
+		listOf(
+			DateComponentKind.Day,
+			DateComponentKind.Month,
+			DateComponentKind.Year,
+			DateComponentKind.Weekday,
+		).forEach { kind ->
 			val component = DateFormatComponent(kind, kind.defaultPattern)
 			DateComponentTile(
 				label = stringResource(kind.label),
@@ -174,7 +159,7 @@ private fun DateComponentGrid(
 							component.toDatePattern(),
 						),
 				onClick = { onInsert(component) },
-				modifier = Modifier.height(tileHeight),
+				modifier = Modifier.weight(1F).fillMaxRowHeight(),
 			)
 		}
 	}
