@@ -72,6 +72,7 @@ private fun rememberWidgetsReloadedOnStart(): List<WidgetInstance>? {
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
 	LaunchedEffect(lifecycleState) {
 		// Not waiting for `RESUMED`, which is only reached after the navigation transition ends
+		// but loading again then, as the launcher's add widget dialog only pauses the app
 		if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return@LaunchedEffect
 
 		widgets = WidgetInstance.loadAll(context)
