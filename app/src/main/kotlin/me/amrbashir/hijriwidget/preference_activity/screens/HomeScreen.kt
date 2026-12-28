@@ -28,12 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -67,15 +65,14 @@ fun NavGraphBuilder.homeDestination() {
 @Composable
 private fun rememberWidgetsReloadedOnStart(): List<WidgetInstance>? {
 	val context = LocalContext.current
-	var widgets by remember { mutableStateOf<List<WidgetInstance>?>(null) }
-
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-	LaunchedEffect(lifecycleState) {
+
+	val widgets by produceState<List<WidgetInstance>?>(null, lifecycleState) {
 		// Not waiting for `RESUMED`, which is only reached after the navigation transition ends
 		// but loading again then, as the launcher's add widget dialog only pauses the app
-		if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return@LaunchedEffect
-
-		widgets = WidgetInstance.loadAll(context)
+		if (lifecycleState.isAtLeast(Lifecycle.State.STARTED)) {
+			value = WidgetInstance.loadAll(context)
+		}
 	}
 
 	return widgets
