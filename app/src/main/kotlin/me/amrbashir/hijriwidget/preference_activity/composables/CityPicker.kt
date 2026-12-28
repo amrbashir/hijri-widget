@@ -11,22 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -34,18 +28,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.amrbashir.hijriwidget.CityCatalog
 import me.amrbashir.hijriwidget.OfflineCity
 import me.amrbashir.hijriwidget.R
-import me.amrbashir.hijriwidget.logException
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.PickerSearchField
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.SegmentedRow
-
-private enum class CitySearchStatus { Loading, Ready, Failed }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,34 +45,15 @@ fun CityPicker(
 ) {
 	val searchField = rememberTextFieldState()
 	val query = searchField.text.toString()
-	var cities by remember { mutableStateOf<List<OfflineCity>>(emptyList()) }
-	var status by remember { mutableStateOf(CitySearchStatus.Loading) }
-	var searchJob by remember { mutableStateOf<Job?>(null) }
-	val scope = rememberCoroutineScope()
 	val context = LocalContext.current
 	val configuration = LocalConfiguration.current
 
-	fun search() {
-		searchJob?.cancel()
-		status = CitySearchStatus.Loading
-		val searchQuery = query
-		searchJob =
-			scope.launch {
-				try {
-					delay(200)
-					cities = CityCatalog.search(context, searchQuery)
-					status = CitySearchStatus.Ready
-				} catch (e: CancellationException) {
-					throw e
-				} catch (e: Exception) {
-					logException(e)
-					status = CitySearchStatus.Failed
-				}
-			}
-	}
-
-	LaunchedEffect(query, configuration) {
-		search()
+	// Null while searching
+	val cities by produceState<List<OfflineCity>?>(null, query, configuration) {
+		value = null
+		// Wait until the user stops typing. A new query cancels this search.
+		delay(200)
+		value = withContext(Dispatchers.Default) { CityCatalog.search(context, query) }
 	}
 
 	ModalBottomSheet(
@@ -99,7 +70,7 @@ fun CityPicker(
 		) {
 			PickerSearchField(state = searchField, placeholder = stringResource(R.string.city_search))
 
-			CitySearchResults(status = status, cities = cities, onRetry = ::search, onSelect = onSelect)
+			CitySearchResults(cities = cities, onSelect = onSelect)
 		}
 	}
 }
@@ -107,9 +78,7 @@ fun CityPicker(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ColumnScope.CitySearchResults(
-	status: CitySearchStatus,
-	cities: List<OfflineCity>,
-	onRetry: () -> Unit,
+	cities: List<OfflineCity>?,
 	onSelect: (OfflineCity) -> Unit,
 ) {
 	Box(
@@ -117,8 +86,7 @@ private fun ColumnScope.CitySearchResults(
 		contentAlignment = Alignment.Center,
 	) {
 		when {
-			status == CitySearchStatus.Loading -> LoadingIndicator()
-			status == CitySearchStatus.Failed -> CitySearchRetry(onRetry = onRetry)
+			cities == null -> LoadingIndicator()
 			cities.isEmpty() -> CitySearchNoResults()
 			else -> {
 				LazyColumn(
@@ -131,13 +99,6 @@ private fun ColumnScope.CitySearchResults(
 				}
 			}
 		}
-	}
-}
-
-@Composable
-private fun CitySearchRetry(onRetry: () -> Unit) {
-	TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-		Text(text = stringResource(R.string.day_start_try_again))
 	}
 }
 
