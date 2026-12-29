@@ -6,8 +6,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -29,10 +31,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import kotlinx.coroutines.launch
@@ -76,6 +82,7 @@ private val QUICK_LINKS =
 	)
 
 private const val APP_INFO_ROW_COUNT = 3
+private val quickLinkHorizontalPadding = 8.dp
 
 @Composable
 fun AppInfo() {
@@ -95,12 +102,7 @@ fun AppInfo() {
 			index = 1,
 			count = APP_INFO_ROW_COUNT,
 		) {
-			Row(
-				horizontalArrangement = Arrangement.SpaceEvenly,
-				modifier = Modifier.fillMaxWidth(),
-			) {
-				for (link in QUICK_LINKS) QuickLinkButton(link)
-			}
+			QuickLinks()
 		}
 
 		SegmentedRow(
@@ -139,9 +141,43 @@ private fun SpinningAppIcon() {
 }
 
 @Composable
-private fun RowScope.QuickLinkButton(link: QuickLink) {
+private fun QuickLinks() {
+	val labels = QUICK_LINKS.map { stringResource(it.label) }
+	val labelStyle = MaterialTheme.typography.labelLarge
+	val textMeasurer = rememberTextMeasurer()
+	val widestLabel = labels.maxOf { textMeasurer.measure(it, style = labelStyle).size.width }
+	val minButtonWidth =
+		with(LocalDensity.current) {
+			(widestLabel + 2 * quickLinkHorizontalPadding.roundToPx()).coerceAtLeast(48.dp.roundToPx())
+		}
+
+	BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+		val capacity = constraints.maxWidth / minButtonWidth
+		val columns =
+			when {
+				capacity >= QUICK_LINKS.size -> QUICK_LINKS.size
+				capacity >= 2 -> 2
+				else -> 1
+			}
+
+		FlowRow(
+			modifier = Modifier.fillMaxWidth(),
+			maxItemsInEachRow = columns,
+		) {
+			QUICK_LINKS.forEachIndexed { index, link ->
+				QuickLinkButton(link, labels[index], labelStyle)
+			}
+		}
+	}
+}
+
+@Composable
+private fun RowScope.QuickLinkButton(
+	link: QuickLink,
+	label: String,
+	labelStyle: TextStyle,
+) {
 	val context = LocalContext.current
-	val description = stringResource(link.label)
 
 	val openLink = {
 		context.startActivity(
@@ -153,7 +189,8 @@ private fun RowScope.QuickLinkButton(link: QuickLink) {
 	}
 
 	TextButton(
-		modifier = Modifier.weight(1F).semantics { contentDescription = description },
+		modifier = Modifier.weight(1F).semantics { contentDescription = label },
+		contentPadding = PaddingValues(horizontal = quickLinkHorizontalPadding, vertical = 8.dp),
 		colors =
 			ButtonDefaults
 				.textButtonColors()
@@ -166,7 +203,7 @@ private fun RowScope.QuickLinkButton(link: QuickLink) {
 			verticalArrangement = Arrangement.spacedBy(8.dp),
 		) {
 			QuickLinkButtonIcon(link)
-			Text(stringResource(link.label))
+			Text(label, style = labelStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
 		}
 	}
 }
