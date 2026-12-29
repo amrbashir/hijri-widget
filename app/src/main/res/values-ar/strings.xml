@@ -19,6 +19,7 @@
     <string name="color_mode_transparent_description">لون شفاف</string>
     <string name="color_mode_custom">مخصص</string>
     <string name="color_mode_custom_description">اختر لونًا مخصصًا</string>
+    <string name="custom_color">لون مخصص</string>
     <string name="hijri_date_calculation_method_islamic_label">إسلامي</string>
     <string name="hijri_date_calculation_method_islamic_description">يستخدم حسابات فلكية بحتة لتحديد متى يظهر القمر الجديد</string>
     <string name="hijri_date_calculation_method_islamic_umalqura_label">أم القرى</string>

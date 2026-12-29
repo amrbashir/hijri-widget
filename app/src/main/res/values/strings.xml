@@ -21,6 +21,7 @@
     <string name="color_mode_transparent_description">Transparent color</string>
     <string name="color_mode_custom">Custom</string>
     <string name="color_mode_custom_description">Pick a custom color</string>
+    <string name="custom_color">Custom color</string>
     <string name="hijri_date_calculation_method_islamic_label">Islamic</string>
     <string name="hijri_date_calculation_method_islamic_description">Uses pure astronomical calculations to determine when the new moon occurs</string>
     <string name="hijri_date_calculation_method_islamic_umalqura_label">Islamic Umm al-Qura</string>

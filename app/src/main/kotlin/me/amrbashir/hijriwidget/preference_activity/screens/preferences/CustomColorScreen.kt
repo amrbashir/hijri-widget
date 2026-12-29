@@ -1,6 +1,7 @@
 package me.amrbashir.hijriwidget.preference_activity.screens.preferences
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import me.amrbashir.hijriwidget.preference_activity.animatedContentComposable
 import me.amrbashir.hijriwidget.preference_activity.composables.PreferenceScreenLayout
 import me.amrbashir.hijriwidget.preference_activity.composables.ScrollableScreenColumn
 import me.amrbashir.hijriwidget.preference_activity.composables.ui.ColorPicker
+import me.amrbashir.hijriwidget.preference_activity.composables.ui.ListSectionHeader
 
 @Serializable
 private data object CustomTextColorRoute
@@ -62,14 +64,14 @@ private fun CustomColorScreen(
 	LocalAppBarTitleSlot.current.provide(label)
 
 	PreferenceScreenLayout {
-		ScrollableScreenColumn(
-			modifier = Modifier.fillMaxSize().imePadding(),
-			verticalArrangement = Arrangement.spacedBy(16.dp),
-		) {
-			ColorPicker(
-				initialColor = color,
-				onColorChanged = onColorChanged,
-			)
+		ScrollableScreenColumn(modifier = Modifier.fillMaxSize().imePadding()) {
+			ListSectionHeader(label = stringResource(R.string.custom_color))
+			Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+				ColorPicker(
+					initialColor = color,
+					onColorChanged = onColorChanged,
+				)
+			}
 		}
 	}
 }
