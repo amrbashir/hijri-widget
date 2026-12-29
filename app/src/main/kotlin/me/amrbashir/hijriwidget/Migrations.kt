@@ -161,14 +161,23 @@ private suspend fun migrateV4ToV5(
 	listOf(latitudeKey, longitudeKey, nameKey, deviceEnabledKey).forEach(::remove)
 
 	val legacy = appPrefs.all
-	val latitude = (legacy[latitudeKey] as? Long)?.let(Double::fromBits) ?: return@edit
-	val longitude = (legacy[longitudeKey] as? Long)?.let(Double::fromBits) ?: return@edit
-	if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return@edit
+	val latitude =
+		(legacy[latitudeKey] as? Long)
+			?.let(Double::fromBits)
+			?.takeIf { it in -90.0..90.0 }
+	val longitude =
+		(legacy[longitudeKey] as? Long)
+			?.let(Double::fromBits)
+			?.takeIf { it in -180.0..180.0 }
+	val location =
+		if (latitude != null && longitude != null) {
+			SavedLocation(latitude, longitude, legacy[nameKey] as? String)
+		} else {
+			null
+		}
 
-	val location = SavedLocation(latitude, longitude, legacy[nameKey] as? String)
-
-	// Device locations were saved before the source flag was introduced.
-	val useDevice = legacy[deviceEnabledKey] as? Boolean ?: true
+	// Match the old switch's fallback and retain an explicit opt-in before the first reading.
+	val useDevice = legacy[deviceEnabledKey] as? Boolean ?: legacy.containsKey(latitudeKey)
 	val widgetLocation =
 		if (useDevice) {
 			val deviceLocationKey = "DEVICE_LOCATION"
@@ -176,11 +185,13 @@ private suspend fun migrateV4ToV5(
 				(legacy[deviceLocationKey] as? String)?.let {
 					runCatching { SavedLocation.fromJson(JSONObject(it)) }.onFailure(logException).getOrNull()
 				}
-			if (savedDeviceLocation == null) putString(deviceLocationKey, location.toJson().toString())
+			if (savedDeviceLocation == null && location != null) {
+				putString(deviceLocationKey, location.toJson().toString())
+			}
 
 			WidgetLocation.Device
 		} else {
-			WidgetLocation.Fixed(location)
+			WidgetLocation.Fixed(location ?: return@edit)
 		}
 
 	val widgetLocationKey = stringPreferencesKey("WIDGET_LOCATION")
