@@ -21,10 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -49,14 +46,6 @@ fun ValueSlider(
 	val stepTick =
 		if (steps > 10) HapticFeedbackType.SegmentFrequentTick else HapticFeedbackType.SegmentTick
 
-	// Which way the value label rolls: up when the value grows, down when it shrinks
-	var slideUp by remember { mutableStateOf(true) }
-
-	fun changeValue(newValue: Float) {
-		slideUp = newValue >= value
-		onValueChange(newValue)
-	}
-
 	val motionScheme = MaterialTheme.motionScheme
 	val sliderState = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
 	sliderState.value = value
@@ -71,19 +60,17 @@ fun ValueSlider(
 				// Tick on every step the thumb lands on, like a physical detent
 				if (it.roundToInt() != value.roundToInt()) haptics.performHapticFeedback(stepTick)
 
-				changeValue(it)
+				onValueChange(it)
 			},
 		)
 
 		Spacer(modifier = Modifier.width(8.dp))
 
-		// Rolls up when the value grows and down when it shrinks, like an odometer
 		AnimatedText(
 			text = valueLabel,
 			style = MaterialTheme.typography.titleMedium,
 			textAlign = TextAlign.Center,
 			modifier = Modifier.widthIn(min = 28.dp),
-			slideUp = slideUp,
 		)
 
 		val isDefault = value == default
@@ -101,7 +88,7 @@ fun ValueSlider(
 					fadeOut(motionScheme.fastEffectsSpec()),
 		) {
 			FilledTonalIconButton(
-				onClick = { changeValue(default) },
+				onClick = { onValueChange(default) },
 				shapes = IconButtonDefaults.shapes(),
 				modifier = Modifier.padding(start = 8.dp),
 			) {
