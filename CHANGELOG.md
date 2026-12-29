@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
 ### Changed
 
 - Each widget can now choose its own city or use your device location for Maghrib and Fajr.
